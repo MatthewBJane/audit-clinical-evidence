@@ -117,6 +117,13 @@ hr <- tribble(
 )
 hr$se <- se_ci(hr$lo, hr$hi)
 mde80 <- exp((qnorm(.975) + qnorm(.80)) * hr$se[1])   # smallest HR detectable with 80% power
+# Multivariable Cox model, all patients (Table 3, p. 571)
+hr_mv <- tribble(
+  ~group,                   ~est,  ~lo,   ~hi,
+  "SBRT vs brachytherapy",  1.142, 0.686, 1.901,
+  "IMRT vs brachytherapy",  1.531, 1.406, 1.666
+)
+stopifnot(hr_mv$est[2] < hr_mv$hi[1], round(p_ci(hr_mv$est[1], hr_mv$lo[1], hr_mv$hi[1]), 2) == .61)
 
 # --- Comorbidity: Table 1 (p. 565) and Table 4 (p. 572) ---------------------
 cci1 <- list(sbrt = c(31, 11, 0), imrt = c(1231, 181, 56))
@@ -232,7 +239,9 @@ The abstract concludes that patients who received an SBRT boost "had equal OS wh
 
 A *p* value above .05 means that the data do not rule out equal survival. It does not mean that survival was equal, because a study with few patients often returns a nonsignificant result when the true difference is large. The *power* of a study is the probability that it returns a significant result when a difference of a given size exists. The matched analysis had 80% power only for an HR of about `r fmt(mde80, 1)` or more. Showing that two treatments have similar outcomes requires an *equivalence* or *noninferiority* test, in which the authors state in advance the largest difference that would be acceptable and show that the confidence interval excludes anything larger. The article reports no such margin and no such test.
 
-The matched HR for IMRT is `r fmt(hr$est[2], 3)` (see @fig-hr), which is slightly closer to 1 than the HR for SBRT. The abstract describes survival after IMRT as worse and survival after SBRT as equal. The two estimates differ mainly in their precision. The *standard error*, which measures the imprecision of an estimate, is `r fmt(hr$se[2])` for the log HR of IMRT and `r fmt(hr$se[1])` for that of SBRT, because the matched IMRT group has more than 40 times as many patients.
+The article also reports a regression model that adjusts for patient characteristics without matching (Table 3). In that model, the HR for SBRT is `r fmt(hr_mv$est[1], 3)` (95% CI [`r fmt(hr_mv$lo[1], 3)`, `r fmt(hr_mv$hi[1], 3)`], *p* = .609), which is closer to 1 than the matched HR. The interval still contains a rate of death `r round(100 * (1 - hr_mv$lo[1]))`% lower than with brachytherapy and a rate `r round(100 * (hr_mv$hi[1] - 1))`% higher. It also contains `r fmt(hr_mv$est[2], 3)`, the HR for IMRT in the same model, which the article interprets as worse survival. The regression model therefore does not establish equal survival either.
+
+The matched HR for IMRT is `r fmt(hr$est[2], 3)` (see @fig-hr), which is slightly closer to 1 than the HR for SBRT. The abstract describes survival after IMRT as worse and survival after SBRT as equal. The two matched estimates differ mainly in their precision. The *standard error*, which measures the imprecision of an estimate, is `r fmt(hr$se[2])` for the log HR of IMRT and `r fmt(hr$se[1])` for that of SBRT, because the matched IMRT group has more than 40 times as many patients.
 
 ```{r}
 #| label: fig-hr
