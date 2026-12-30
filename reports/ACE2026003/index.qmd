@@ -1,0 +1,460 @@
+---
+title: "Audit of O'Donnell et al. (2018)"
+subtitle: "A study of alternative external radiation therapies versus brachytherapy in cervical cancer using the National Cancer Database"
+
+draft: false
+
+ace-id: "ACE2026003"
+
+date: "2026-12-29"
+date-modified: "2026-12-29"
+
+# Written by a LIVE `zenodo.py deposit`; leave empty until then.
+doi: ""
+concept-doi: ""
+
+# Paper this report audits -> Zenodo related_identifiers relation "reviews".
+audited:
+  - "10.1097/IGC.0000000000001200"
+
+# Written by scripts/citations.py (OpenAlex). One of the two works the script flagged as
+# guidelines was removed by hand (10.1016/j.jogoh.2026.103333, a review that attaches the
+# reference to an unrelated sentence). Re-running the script brings it back.
+impact:
+  cited: 42
+  infected-reviews: 10
+  spread-guidelines: 1
+  retrieved: "2026-12-29"
+cites: []
+
+# Link-preview text only (og:description); hidden on the page itself by styles.css.
+description: "2018 cervical cancer registry study: 'equal' survival after SBRT boost is not supported by its own results. 24 integrity violations; substantial correction recommended."
+
+highlights:
+  - "'Equal' survival claimed from a hazard ratio of 1.48 (0.75 to 2.93)"
+  - "19 matched patients with comorbidities, from a group that has only 11"
+
+population: ["Cervical Cancer"]
+treatment: ["Radiotherapy"]
+outcome: ["Survival"]
+design: ["Observational"]
+categories: ["Cervical Cancer", "Radiotherapy", "Survival", "Observational"]
+# violations, recommendation and citation: written by scripts/build_report_meta.py; do not edit.
+violations: {total: 24}
+recommendation: "correction"
+citation: {type: article-journal, title: "Audit of O'Donnell et al. (2018): A study of alternative external radiation therapies versus brachytherapy in cervical cancer using the National Cancer Database", container-title: "Audit Clinical Evidence", publisher: "Audit Clinical Evidence", number: "ACE2026003", url: "https://auditclinicalevidence.org/reports/ACE2026003/", pdf-url: "https://auditclinicalevidence.org/reports/ACE2026003/ACE2026003.pdf", abstract: "This report audits a study by O'Donnell et al. that used the National Cancer Database to compare survival after three radiation boost techniques in 15,905 women with invasive cervical cancer. The article concludes that patients who received stereotactic body radiotherapy (SBRT) had equal or comparable overall survival to patients who received brachytherapy, the standard treatment. The result behind this conclusion is a hazard ratio of 1.477 with a 95% confidence interval from 0.746 to 2.926, estimated from 25 SBRT patients and 70 brachytherapy patients. This interval includes a rate of death 25% lower than with brachytherapy and a rate almost three times as high. A nonsignificant difference with an interval this wide can not establish equal survival. The article also concludes that the two techniques deliver a comparable dose, yet it states that no brachytherapy dose could be calculated. Additionally, several reported statistics contradict each other. The matched SBRT group is reported to contain more patients with comorbidities than the full SBRT group it was drawn from. One confidence interval in the survival model would require at least 184 deaths in a group of 69 patients. According to OpenAlex, 42 works cite the study, of which 10 are reviews or meta-analyses. In total, this audit identifies 24 instances of Research Integrity Violations across six categories. Because neither conclusion on SBRT follows from the results and the tables contain errors that readers can not resolve without the data, we recommend a substantial correction. If the authors can not provide corrected analyses, we recommend retraction."}
+
+abstract: "This report audits a study by O'Donnell et al. [-@odonnell2018] that used the National Cancer Database to compare survival after three radiation boost techniques in 15,905 women with invasive cervical cancer. The article concludes that patients who received stereotactic body radiotherapy (SBRT) had equal or comparable overall survival to patients who received brachytherapy, the standard treatment. The result behind this conclusion is a hazard ratio of 1.477 with a 95% confidence interval from 0.746 to 2.926, estimated from 25 SBRT patients and 70 brachytherapy patients. This interval includes a rate of death 25% lower than with brachytherapy and a rate almost three times as high. A nonsignificant difference with an interval this wide can not establish equal survival. The article also concludes that the two techniques deliver a comparable dose, yet it states that no brachytherapy dose could be calculated. Additionally, several reported statistics contradict each other. The matched SBRT group is reported to contain more patients with comorbidities than the full SBRT group it was drawn from. One confidence interval in the survival model would require at least 184 deaths in a group of 69 patients. According to OpenAlex, 42 works cite the study, of which 10 are reviews or meta-analyses. In total, this audit identifies 24 instances of Research Integrity Violations across six categories. Because neither conclusion on SBRT follows from the results and the tables contain errors that readers can not resolve without the data, we recommend a substantial correction. If the authors can not provide corrected analyses, we recommend retraction."
+
+author:
+  - family: "Jané"
+    given: "Matthew B."
+    email: "matthew@auditclinicalevidence.org"
+    affiliation: "University of Connecticut (Storrs, CT, USA)"
+    orcid: 0000-0002-3121-7769
+  - family: "Mvududu"
+    given: "Kutenda F."
+    email: "kutenda@auditclinicalevidence.org"
+    affiliation: "University of Massachusetts Boston (Boston, MA, USA)"
+    orcid: 0009-0009-3977-1367
+
+format:
+  html:
+    output-file: "index.html"
+    other-links:
+      - text: PDF
+        href: ACE2026003.pdf
+        icon: file-earmark-pdf
+  acePDF-pdf:
+    output-file: "ACE2026003.pdf"
+---
+
+```{r}
+#| include: false
+
+# Shared, cosmetic: plot theme and ACE colors (safe to evolve site-wide).
+source("reports/helpers/themes.R")
+# Frozen, per report: the analysis functions that produce findings.
+# (execute-dir is the project root, hence the full path.)
+source("reports/ACE2026003/helpers.R")
+
+library(dplyr)
+library(tibble)
+library(tinytable)
+```
+
+```{r}
+#| label: odonnell-data
+#| include: false
+
+# Every number in the findings is computed here from values reported in the
+# article. Page numbers are journal pages. The stopifnot() lines stop the render
+# if the data and the prose drift apart.
+
+fmt <- function(x, d = 2) sub("^-", "\u2212", formatC(x, format = "f", digits = d))
+pct <- function(x, d = 1) paste0(fmt(100 * x, d), "%")
+
+# --- Group sizes (abstract, p. 563; Table 1, p. 565; Figure 1, p. 564) ------
+n_all <- 15905
+n_sbrt <- 42; n_imrt <- 1468; n_brachy <- 14395; n_brachy_text <- 14394
+stopifnot(n_sbrt + n_imrt + n_brachy == n_all, n_sbrt + n_imrt + n_brachy_text == n_all - 1)
+
+# --- Standard error implied by a 95% CI on the log scale, and its midpoint ---
+se_ci  <- function(lo, hi) (log(hi) - log(lo)) / (2 * qnorm(.975))
+mid_ci <- function(lo, hi) sqrt(lo * hi)
+p_ci   <- function(est, lo, hi) 2 * pnorm(-abs(log(est)) / se_ci(lo, hi))
+# Range of p with the estimate and both limits free within their rounding intervals.
+p_ci_range <- function(est, lo, hi, h = .0005) {
+  g <- expand.grid(a = c(-h, h), b = c(-h, h), c = c(-h, h))
+  range(mapply(function(a, b, c) p_ci(est + a, lo + b, hi + c), g$a, g$b, g$c))
+}
+
+# --- Matched results (abstract, p. 563; Results, p. 571) --------------------
+hr <- tribble(
+  ~group,                   ~est,  ~lo,   ~hi,
+  "SBRT vs brachytherapy",  1.477, 0.746, 2.926,
+  "IMRT vs brachytherapy",  1.455, 1.300, 1.628
+)
+hr$se <- se_ci(hr$lo, hr$hi)
+mde80 <- exp((qnorm(.975) + qnorm(.80)) * hr$se[1])   # smallest HR detectable with 80% power
+
+# --- Comorbidity: Table 1 (p. 565) and Table 4 (p. 572) ---------------------
+cci1 <- list(sbrt = c(31, 11, 0), imrt = c(1231, 181, 56))
+any1 <- vapply(cci1, function(x) sum(x[-1]), 0)       # any comorbidity, all patients
+any4 <- c(sbrt = 19, imrt = 1049)                      # "CDCC > 0", matched patients
+none4 <- c(sbrt = 6, imrt = 205)                       # "CDCC = 0", matched patients
+stopifnot(all(any4 > any1), all(none4 <= any1), any4["sbrt"] <= 31, any4["imrt"] <= 1231)
+
+# --- Follow-up (p. 567) and numbers at risk at 30 months (Figure 2A, p. 569) -
+fu <- c(brachy = 24.8, sbrt = 22.2, imrt = 37.0)
+risk0  <- c(brachy = 12924, imrt = 1254, sbrt = 30)
+risk30 <- c(brachy = 7516, imrt = 439, sbrt = 10)
+stopifnot(risk30["brachy"] / n_brachy > .5)
+
+# --- Stage IVB row, multivariable model (Table 3, p. 571) -------------------
+n_ivb <- 12 + 57 + 0; n_iva <- 134 + 343 + 1
+ivb <- c(est = 2.865, lo = 2.480, hi = 3.311)
+ivb_se <- se_ci(ivb["lo"], ivb["hi"])
+ivb_deaths <- ceiling(1 / se_ci(ivb["lo"] - .0005, ivb["hi"] + .0005)^2)  # smallest number of deaths after rounding
+ivb_floor <- 1 / sqrt(n_ivb)
+ivb_best <- ivb["est"] * exp(c(-1, 1) * qnorm(.975) * ivb_floor)
+stopifnot(ivb_deaths == 184, ivb_deaths > n_ivb, ivb_deaths < n_iva)
+
+# --- Chemotherapy: crude OR of no chemotherapy, IMRT vs brachytherapy (Table 1)
+or_nochemo <- (267 / (n_imrt - 267)) / (2047 / (n_brachy - 2047))
+
+# --- Race: crude OR for the single "Other" SBRT patient vs White (Table 1) --
+or_other <- (1 / 28) / (232 / 10915)
+se_other <- sqrt(1 + 1 / 28 + 1 / 232 + 1 / 10915)
+se_hisp  <- se_ci(.223, 12.674)
+
+# --- SBRT vs IMRT comparisons in the text (p. 567), chi-squared from Table 1 -
+chi_p <- function(a, b) suppressWarnings(chisq.test(cbind(a, b), correct = FALSE)$p.value)
+p_cci   <- chi_p(cci1$sbrt, cci1$imrt)
+stage_s <- c(7, 16, 18, 0, 1, 0, 0); stage_i <- c(273, 435, 526, 11, 134, 12, 77)
+p_stage <- chi_p(stage_s, stage_i)
+p_stage_known <- chi_p(stage_s[-7][stage_s[-7] + stage_i[-7] > 0], stage_i[-7][stage_s[-7] + stage_i[-7] > 0])
+p_dur <- chi_p(c(9, 31, 2), c(649, 794, 25))
+stopifnot(round(p_cci, 3) == .016, round(p_dur, 3) == .007, round(p_stage, 2) == .36)
+
+# --- Dose: EQD2 with alpha/beta = 10 (medians, Table 1) ---------------------
+eqd2 <- function(D, d) D * (d + 10) / 12
+dose_18 <- eqd2(45, 1.8) + eqd2(25, 5)
+dose_20 <- eqd2(45, 2.0) + eqd2(25, 5)
+bed_sbrt <- 45 * (1 + 1.8 / 10) + 25 * (1 + 5 / 10)
+
+# --- Matched IMRT column of Table 4 -----------------------------------------
+t4_imrt <- c(comorbidity = 205 + 1049, histology = 1048 + 206, nodes = 647 + 344 + 67 + 196)
+t4_brachy <- c(195 + 1054, 1050 + 199, 671 + 311 + 81 + 186)
+stopifnot(all(t4_imrt == 1254), all(t4_brachy == 1249))
+```
+
+\clearpage
+
+
+## Executive summary
+
+
+### Description of audited study
+
+This report audits @odonnell2018, an observational study of radiation treatment for cervical cancer. The standard treatment for locally advanced cervical cancer is radiation delivered from outside the body together with chemotherapy, followed by an additional dose to the tumor called a *boost*. The standard boost is *brachytherapy*, in which a radioactive source is placed inside the body next to the tumor. Some patients can not receive brachytherapy or decline it. The study asks whether two boosts delivered from outside the body lead to comparable survival. *Stereotactic body radiotherapy* (SBRT) delivers a few large and tightly focused doses. *Intensity-modulated radiation therapy* (IMRT) delivers many small doses.
+
+The authors used the National Cancer Database, a registry of patients treated at hospitals in the United States. The sample consists of 15,905 women treated between 2004 and 2013. Of these, 14,395 received a brachytherapy boost, 1,468 received an IMRT boost, and 42 received an SBRT boost. Patients were not assigned to treatments at random, so the authors compared survival after adjusting for patient characteristics in a regression model and after *propensity score matching*, which pairs SBRT and IMRT patients with similar brachytherapy patients. The Methods describe matching each SBRT patient with up to three brachytherapy patients and each IMRT patient with one. Survival is summarized with the *hazard ratio* (HR), the rate of death in one group divided by the rate of death in another. An HR above 1 means a higher rate of death than with brachytherapy.
+
+The abstract reports a matched HR of 1.477 for SBRT (95% confidence interval (CI) [0.746, 2.926]) and 1.455 for IMRT (95% CI [1.300, 1.628]). A *confidence interval* contains the values of the HR that are compatible with the data. The abstract concludes that patients who received SBRT had equal survival to patients who received brachytherapy and that patients who received IMRT had worse survival.
+
+
+### Impact of audited study
+
+```{r}
+#| label: impact-numbers
+#| include: false
+cites <- read.csv("reports/ACE2026003/data/citations.csv")
+impact <- list(
+  cited      = sum(cites$total),
+  reviews    = sum(cites$reviews),
+  spread     = sum(cites$reviews_downstream),
+  guidelines = sum(cites$spread_guidelines),
+  retrieved  = cites$retrieved[1]
+)
+```
+
+We call a work that cites the audited study *infected*, because its findings incorporate results that this report identifies as unreliable. According to OpenAlex (retrieved `r impact$retrieved`), `r impact$cited` works cite the study (infected articles). Of these, `r impact$reviews` are reviews or meta-analyses (infected reviews), which have themselves been cited `r impact$spread` times (see @tbl-impact). One of the infected reviews is cited by an article that presents treatment guidelines. We found no clinical guideline that cites the study directly.
+
+```{r}
+#| label: impact-table
+#| results: asis
+#| echo: false
+cites <- citation_table(
+  "reports/ACE2026003/data/citations.csv",
+  labels = c("10.1097/IGC.0000000000001200" = "@odonnell2018"),
+  caption = "Citation counts for the audited study",
+  label = "tbl-impact"
+)
+```
+
+Several citing works repeat the conclusion of the abstract without the confidence interval. A systematic review of SBRT boosts states that survival was equal to brachytherapy [@gazsi2025]. A dosimetric study makes the same statement [@gao2022]. A phase I/II trial of SBRT boosts states in its rationale that survival was not inferior to brachytherapy [@ito2024], although @odonnell2018 performed no test of that claim. Another dosimetric study describes survival as the same and reports the HR and its interval beside that description [@benkhaled2023]. Two further works compare SBRT with IMRT, which @odonnell2018 did not test for survival. One states that survival was worse after IMRT than after SBRT, although it correctly reports no significant difference between SBRT and brachytherapy [@facondo2021]. The other reports both HRs and their intervals correctly and then infers that SBRT is much more effective than IMRT [@zhao2020]. A 2026 systematic review describes the difference as nonsignificant and notes the limited power [@ruiz2026].
+
+
+### Summary of findings
+
+This audit identifies 24 instances of Research Integrity Violations across six categories. Two conclusions of the article do not follow from its results (@sec-conclusions). Ten reported values, labels, or statements are wrong as reported (@sec-labels). Six reported statistics are inconsistent with the numbers beside them under any reading (@sec-inconsistent). One figure contradicts the text and tables. Two results that the text describes are not reported. Three errors are typographical (@sec-other). The matched HRs themselves are consistent with their confidence intervals and *p* values. We found no evidence that the data were fabricated or that the analyses were not performed.
+
+
+## Conclusions that the results do not support {#sec-conclusions}
+
+Findings in this report are labeled using version 1.2 of the [ACE Research Integrity Violations taxonomy (ACE-RIV)](https://auditclinicalevidence.org/riv.html). Both findings in this section are recorded under RIV 2.8, Conclusions Unsupported by the Reported Results. This category applies when a stated conclusion can not be established by the article's own results, even if every reported value is correct.
+
+
+### Equal survival after SBRT and brachytherapy {#sec-equal}
+
+The abstract concludes that patients who received an SBRT boost "had equal OS when compared with brachytherapy", where OS is overall survival. The body of the article repeats the claim in other words. The Discussion opens by stating that the study suggests patients with an SBRT boost "demonstrated comparable overall survival", and the Conclusions section describes SBRT as a possible alternative with comparable survival. The matched analysis behind this conclusion compares 25 SBRT patients with 70 brachytherapy patients. The HR is `r fmt(hr$est[1], 3)` with a 95% confidence interval from `r fmt(hr$lo[1], 3)` to `r fmt(hr$hi[1], 3)` (*p* = .263). The interval contains a rate of death `r round(100 * (1 - hr$lo[1]))`% lower than with brachytherapy, an equal rate, and a rate almost three times as high.
+
+A *p* value above .05 means that the data do not rule out equal survival. It does not mean that survival was equal, because a study with few patients often returns a nonsignificant result when the true difference is large. The *power* of a study is the probability that it returns a significant result when a difference of a given size exists. The matched analysis had 80% power only for an HR of about `r fmt(mde80, 1)` or more. Showing that two treatments have similar outcomes requires an *equivalence* or *noninferiority* test, in which the authors state in advance the largest difference that would be acceptable and show that the confidence interval excludes anything larger. The article reports no such margin and no such test.
+
+The matched HR for IMRT is `r fmt(hr$est[2], 3)` (see @fig-hr), which is slightly closer to 1 than the HR for SBRT. The abstract describes survival after IMRT as worse and survival after SBRT as equal. The two estimates differ mainly in their precision. The *standard error*, which measures the imprecision of an estimate, is `r fmt(hr$se[2])` for the log HR of IMRT and `r fmt(hr$se[1])` for that of SBRT, because the matched IMRT group has more than 40 times as many patients.
+
+```{r}
+#| label: fig-hr
+#| fig-cap: "Matched hazard ratios for death reported by O'Donnell et al. (2018), with 95% confidence intervals. The dashed line marks equal survival. The labels on the right give the description of each result in the abstract."
+#| fig-width: 7.5
+#| fig-height: 2.6
+
+hr_plot <- hr |>
+  mutate(group = factor(group, levels = rev(group)),
+         verdict = c("\u201cequal OS\u201d", "\u201cworse OS\u201d"))
+
+ggplot(hr_plot, aes(x = est, y = group, color = group)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = ace_axis, linewidth = 0.5) +
+  geom_segment(aes(x = lo, xend = hi, yend = group), linewidth = 1.1) +
+  geom_point(size = 3.6) +
+  geom_text(aes(x = 3.25, label = verdict), hjust = 0, size = 3.6, color = ace_text) +
+  scale_color_manual(values = c("SBRT vs brachytherapy" = ace_purple_dark,
+                                "IMRT vs brachytherapy" = ace_blue_dark)) +
+  scale_x_log10(breaks = c(0.75, 1, 1.5, 2, 3), limits = c(0.7, 4.4)) +
+  labs(x = "Hazard ratio for death (log scale)", y = NULL) +
+  theme_ace() +
+  theme(legend.position = "none")
+```
+
+The Discussion acknowledges that the SBRT group was "a small sample size" and states that the analysis is hypothesis generating and is not a recommendation of SBRT over brachytherapy. The Results section and the Results sentence of the abstract also correctly report no significant difference. The caveats of the Discussion appear in neither the abstract nor the Conclusions section, apart from a call for prospective studies in the latter. The paragraph that contains them adds that the confidence intervals suggest the survival analysis is appropriate. The conclusion of equal or comparable survival can not be established from the reported result. We count it once, although the article states it in three places, which warrants one instance of 1-@riv-2.8. This finding does not mean that survival after SBRT was worse. The study can not distinguish between the two.
+
+
+### Comparable dose after SBRT and brachytherapy {#sec-dose}
+
+The Conclusions section states that, for patients who can not receive brachytherapy, SBRT may be an alternative with "comparable BED and overall survival". The article uses BED for *biologically equivalent dose*, a measure of radiation dose that accounts for the size of each treatment. Doses are reported in *gray* (Gy). The Discussion makes the same claim about this cohort. Yet the article states that the database does not record the brachytherapy dose and that the authors "could not derive a BED" for patients who received brachytherapy. A dose is available for only one of the two groups being compared.
+
+The only comparison the article offers is with other publications, in which it reports brachytherapy doses between 86 and 100. Those doses were given to other patients. The article does not state which dose scale they are on. On the scale that the article uses for its own patients, the median SBRT dose is about 76 Gy, which is below the range. On the scale of the *biologically effective dose*, the same treatment is about `r fmt(bed_sbrt, 1)` Gy, which is inside it. Neither reading provides a dose for the brachytherapy patients in this study. The claim that this cohort received comparable doses warrants one further instance of 1-@riv-2.8.
+
+
+## Values and labels that are wrong as reported {#sec-labels}
+
+A reported value or label that is wrong as written, and that the rest of the article allows a reader to identify as wrong, is recorded under RIV 2.4, Data Miscalculation or Erroneous Reporting. Where we suggest what the correct value or label may be, that suggestion is an inference. The contradiction itself is in the published numbers. Some of the values below are impossible as labeled and become possible once a label or value is exchanged. We record them under RIV 2.4 because RIV 2.2 requires that a value be impossible under every plausible reading. One source error is counted once, even where it affects several cells of a table.
+
+
+### Comorbidities in the matched groups {#sec-comorbidity}
+
+Table 4 describes the patients who were matched. In the matched SBRT group, `r any4["sbrt"]` of 25 patients are reported to have a comorbidity score (the Charlson/Deyo score) above 0. The matched patients were drawn from the 42 SBRT patients described in Table 1, of whom only `r any1["sbrt"]` have a score above 0. A subset can not contain more of these patients than the group it came from. The same contradiction appears for IMRT, where Table 4 reports `r format(any4["imrt"], big.mark = ",")` matched patients with a score above 0 and Table 1 reports `r any1["imrt"]` in the full group.
+
+The contradiction disappears if the two rows of Table 4 have their labels exchanged. Read that way, six matched SBRT patients and 205 matched IMRT patients have a comorbidity, which Table 1 allows. As labeled, the table tells the reader that more than three quarters of the matched patients had comorbidities. With the labels exchanged, the proportion is one quarter or less. The labels warrant one instance of 1-@riv-2.4. An exchange of labels would not affect the balance between the matched groups or the HR.
+
+
+### Median follow-up {#sec-followup}
+
+The Results report a median follow-up of 24.8 months for brachytherapy, 22.2 months for SBRT, and 37.0 months for IMRT. Figure 2A reports the number of patients still *at risk* at 30 months, meaning that they were alive and still being followed at that time. For brachytherapy that number is `r format(risk30["brachy"], big.mark = ",")` of the `r format(risk0["brachy"], big.mark = ",")` patients in the figure (`r pct(risk30["brachy"] / risk0["brachy"])`). Because more than half of the patients were followed beyond 30 months, the median follow-up must be longer than 30 months. This remains true if the 1,471 brachytherapy patients who are absent from the figure are counted as having no follow-up at all, because `r format(risk30["brachy"], big.mark = ",")` is `r pct(risk30["brachy"] / n_brachy)` of all `r format(n_brachy, big.mark = ",")` patients. The median also exceeds 30 months if it is taken only among patients who survived. With survival read from the curve in Figure 2A, more of the surviving patients were followed beyond 30 months than left follow-up before then.
+
+A median of 24.8 months for brachytherapy is not possible under these definitions, which warrants one instance of 1-@riv-2.4. In the IMRT group, `r risk30["imrt"]` of `r format(risk0["imrt"], big.mark = ",")` patients (`r pct(risk30["imrt"] / risk0["imrt"])`) remained at risk at 30 months. A median of 37.0 months is therefore not possible across all IMRT patients. That median is possible among the IMRT patients who survived. The values for the two groups may have been exchanged. We count only the brachytherapy value.
+
+
+### The stage IVB hazard ratio {#sec-ivb}
+
+The *stage* of a cancer describes how far it has spread. Stage IVA cervical cancer has grown into nearby organs and stage IVB has spread to distant organs. Table 3 reports the results of a *Cox model*, a regression model for the time until an event such as death. The table gives an adjusted HR of `r fmt(ivb["est"], 3)` for stage IVB disease with a 95% confidence interval from `r fmt(ivb["lo"], 3)` to `r fmt(ivb["hi"], 3)`. The width of this interval depends on how many deaths occurred, because an estimate based on few deaths is imprecise. In a Cox model, the standard error of the log HR for a group can not be smaller than $1/\sqrt{d}$, where $d$ is the number of deaths in that group. Adjusting for other variables can only make the standard error larger. This bound applies to the standard errors that a Cox model reports by default. The article describes no alternative.
+
+The reported interval implies a standard error of `r fmt(ivb_se, 3)`, which requires at least `r ivb_deaths` deaths. Table 1 reports `r n_ivb` patients with stage IVB disease. If every one of them had died, the narrowest possible interval around the reported HR would run from `r fmt(ivb_best[1])` to `r fmt(ivb_best[2])`. The interval can not describe the stage IVB patients. It could describe the `r n_iva` patients with stage IVA disease, so the row may carry the wrong label. This warrants one instance of 1-@riv-2.4. The interval reported for stage IVA is wider than expected. Its width corresponds to about 13 deaths among `r n_iva` patients. We do not count that interval, because the bound does not exclude an interval that is too wide.
+
+
+### The direction of the chemotherapy results {#sec-chemo}
+
+The Results state that receiving chemotherapy was associated with greater overall survival. Table 3 reports an adjusted HR of 0.775 for patients who received no chemotherapy, with patients who received chemotherapy as the reference group. According to the note beneath the table, an HR above 1 indicates poorer survival, so the table reports better survival without chemotherapy.
+
+The Results also list not receiving chemotherapy among the factors associated with receiving IMRT. Table 2 reports an *odds ratio* of 0.695 for no chemotherapy, which is the odds of receiving IMRT without chemotherapy divided by the odds with it. The note beneath the table states that a value above 1 means a patient was more likely to receive IMRT. The table reports the opposite of the text. The counts in Table 1 agree with the text, because they give an unadjusted odds ratio of `r fmt(or_nochemo)`.
+
+Both contradictions would be explained if the labels of the chemotherapy group and its reference were reversed in the two tables. The article does not allow a reader to confirm this for survival. The two results warrant two instances of 2-@riv-2.4.
+
+
+### An odds ratio for a group with no patients {#sec-race}
+
+Table 2 reports that Hispanic patients had an odds ratio of 1.682 for receiving SBRT (95% CI [0.223, 12.674]). Table 1 reports that none of the 42 SBRT patients were Hispanic. When a group contains no patients who received the treatment, the estimated odds are zero and a logistic regression can not return a finite odds ratio above 1. The value of 1.682 can not describe Hispanic patients as Table 1 defines them. The reported value is close to the one for the group labeled "Other" in Table 1, which contains one SBRT patient. The unadjusted odds ratio for that group is `r fmt(or_other)` with a standard error of `r fmt(se_other)`, against a reported 1.682 with a standard error of `r fmt(se_hisp)`. The row may therefore be mislabeled. This warrants one instance of 1-@riv-2.4.
+
+
+### Other values and statements that disagree {#sec-text}
+
+Four further values or statements are contradicted elsewhere in the article, which warrants four instances of 4-@riv-2.4. They are as follows:
+
+1. The abstract and the Results report that 42 of 15,905 patients (0.8%) received SBRT. The correct percentage is `r pct(n_sbrt / n_all, 2)`. The three reported percentages sum to 100.5%. The sum is 100% when 0.3% replaces 0.8%.
+2. The Results state that SBRT patients had a lower comorbidity index than IMRT patients (*p* = .016). Table 1 reports a comorbidity in `r pct(any1["sbrt"] / n_sbrt)` of SBRT patients and `r pct(any1["imrt"] / n_imrt)` of IMRT patients. The *p* value reproduces from the counts in Table 1. The test therefore appears to have been performed on these counts and its direction misreported. SBRT patients were lower in one respect, because none had a score of 2 against `r pct(56 / n_imrt)` of IMRT patients.
+3. The Results list histology among the factors significantly associated with survival in the univariate analysis, which examines one characteristic at a time. Table 3 reports *p* = .120 for histology in that analysis.
+4. The Results report a median dose of 75.5 Gy for SBRT and 63.7 Gy for IMRT and cite Table 1 for the comparison. Table 1 reports 76.8 Gy and 64.8 Gy. The quartiles differ as well. The value of 75.5 Gy reproduces from the median doses in Table 1 (`r fmt(dose_18, 1)` Gy) under the fraction size (the dose given in each session) that the Methods describe, with a ratio of 10 Gy for the sensitivity of the tumor to fraction size. The Discussion reports a third pair of values, 76.2 Gy and 64.2 Gy. The SBRT value is consistent with the alternative fraction size that the authors describe as a sensitivity analysis (`r fmt(dose_20, 2)` Gy), so we do not count this pair.
+
+
+## Statistics that are inconsistent with each other {#sec-inconsistent}
+
+A reported statistic that can not be true together with the numbers reported beside it, and for which the article does not reveal which number is wrong, is recorded under RIV 2.2, Statistical Inconsistencies and Impossible Data Sets.
+
+
+### Estimates that do not match their confidence intervals or *p* values {#sec-ci}
+
+In regression models of this kind, the confidence interval is calculated by adding and subtracting the same amount from the estimate on the logarithmic scale. The estimate must then equal the geometric mean of the two limits (the square root of their product). The same quantities determine the *p* value. We checked every row of Tables 2 and 3 in this way, with every value free to fall anywhere in its rounding interval. Four results in four rows fail and can not be attributed to an evident typographical error (see @tbl-ci).
+
+```{r}
+#| label: ci-data
+#| include: false
+ci <- tribble(
+  ~Row,                                      ~est,  ~lo,   ~hi,   ~p,     ~check,
+  "Table 3, no chemotherapy (adjusted HR)",  0.775, 0.649, 0.790, NA,     "estimate",
+  "Table 3, stage II (adjusted HR)",         1.420, 1.334, 1.555, NA,     "estimate",
+  "Table 2, stage II (IMRT odds ratio)",     1.196, 1.001, 1.429, .058,   "p",
+  "Table 2, Medicare (IMRT odds ratio)",     0.762, 0.597, 0.973, .069,   "p"
+)
+ci$mid <- mid_ci(ci$lo, ci$hi)
+rng <- mapply(p_ci_range, ci$est, ci$lo, ci$hi)
+ci$plo <- rng[1, ]; ci$phi <- rng[2, ]
+stopifnot(abs(ci$mid[1:2] - ci$est[1:2]) > .015, all(ci$p[3:4] > ci$phi[3:4]))
+p3 <- function(x) sub("^0", "", formatC(x, format = "f", digits = 3))
+```
+
+```{r}
+#| label: tbl-ci
+#| tbl-cap: "Results in Tables 2 and 3 whose reported values are inconsistent with each other."
+#| echo: false
+ci_tab <- ci |>
+  transmute(
+    Row,
+    `Reported (CI)` = sprintf("%s [%s, %s]", fmt(est, 3), fmt(lo, 3), fmt(hi, 3)),
+    `Implied` = fmt(mid, 3),
+    `Reported *p*` = ifelse(is.na(p), "< .001", p3(p)),
+    `Reproduced *p*` = ifelse(check == "p", paste0(p3(floor(plo * 1000) / 1000), " to ", p3(ceiling(phi * 1000) / 1000)), "< .001"),
+    Consistent = "No")
+yesno_tt(ci_tab, col = "Consistent", center = names(ci_tab)[2:5],
+         notes = "Note. Intervals are at the 95 percent level. The implied estimate is the square root of the product of its limits. The reproduced p-values are Wald tests calculated from the reported estimate and interval, shown as a range over the rounding of all three values.",
+         width = c(.30, .22, .10, .13, .14, .11)) |>
+  format_tt(j = 4:5, i = 0, markdown = TRUE)
+```
+
+For no chemotherapy, the reported HR of 0.775 lies near the upper end of an interval whose midpoint is `r fmt(ci$mid[1], 3)`. The same interval, 0.649 to 0.790, is reported for patients of Spanish origin, whose HR is 0.716. For the two rows of Table 2, the interval excludes 1, which corresponds to a *p* value below .05, yet the reported *p* values are .058 and .069. We reproduced these *p* values with a Wald test, which divides the log of the estimate by its standard error. A likelihood ratio test, the common alternative, does not produce values this large. We also considered whether a statistical correction could explain the four rows. The article describes none. A correction for multiple comparisons would affect the other rows of the table, which reproduce without one. Robust standard errors change the interval and the *p* value together, so the two would still agree. The four rows warrant four instances of 4-@riv-2.2.
+
+
+### The comparison of cancer stage between SBRT and IMRT {#sec-stage}
+
+The Results state that SBRT patients had a lower FIGO stage (the international staging system for cervical cancer) than IMRT patients (*p* = .026). The chi-squared test on the counts in Table 1 gives *p* = `r p3(p_stage)`, or `r p3(p_stage_known)` with the patients of unknown stage removed. The same test reproduces the *p* values that the sentence reports for comorbidity (`r p3(p_cci)`) and for treatment duration (`r p3(p_dur)`). The Methods describe no other test for variables of this kind. The reported value for stage can not be reproduced with that test, which warrants one instance of 1-@riv-2.2.
+
+
+### The size of the matched IMRT group {#sec-matched-n}
+
+Table 4 reports that 1,249 IMRT patients were matched to 1,249 brachytherapy patients. The counts in the IMRT column sum to `r format(t4_imrt[["comorbidity"]], big.mark = ",")` for comorbidity, for histology, and for nodal status. The percentages for these variables are also calculated from 1,254. The brachytherapy column sums to 1,249 for each of these variables. Figure 2A reports 1,254 IMRT patients at the start of the survival analysis, before matching. The IMRT column may therefore describe the patients before they were matched. If 1,249 of the 1,254 patients were matched, the difference is small. If 1,082 were matched, as Figure 1 reports (see @sec-flow), the table may not describe the matched group. The reported group size and the counts beneath it can not both be correct. The article does not reveal which number is wrong, which warrants one instance of 1-@riv-2.2.
+
+
+## Other findings {#sec-other}
+
+
+### A flow diagram that contradicts the analysis {#sec-flow}
+
+Figure 1 reports the number of patients in each matched group. For SBRT, the figure reports 30 patients, against 25 in the Results, Table 4, and Figure 2B. The Results explain that 30 patients were available and 25 were matched. For IMRT, the figure reports 1,082 patients matched to 1,082 brachytherapy patients, against 1,249 in Table 4. A reader can not determine how many IMRT patients the matched HR is based on. The figure warrants one instance of 1-@riv-2.7.
+
+
+### Results that are described and not reported {#sec-missing}
+
+The Results state that tumor size and clinical T stage (the extent of the primary tumor) were significantly associated with survival in the univariate analysis and cite Table 3. Neither variable appears in Table 3 or in any other reported estimate. The Discussion names tumor size above 8 cm as a factor in poorer survival and gives no estimate. The two missing results warrant two instances of 2-@riv-2.3. The missing results matter for the matched comparison, because the article identifies tumor size as related to survival and did not match patients on it.
+
+
+### Typographical errors {#sec-typos}
+
+Three errors have an evident correct value and affect no result, which warrants three instances of 3-@riv-4.1. They are as follows:
+
+1. The abstract and the Results report 14,394 brachytherapy patients. Table 1 and Figure 1 report 14,395, the number required for the three groups to sum to 15,905.
+2. Table 3 reports a univariate HR of 1.1056 for adenocarcinoma. Its confidence interval and *p* value correspond to 1.056.
+3. Table 3 reports a lower confidence limit of .0968 for comprehensive community cancer programs. The HR and upper limit correspond to 0.968.
+
+
+### Observations that are not counted {#sec-observations}
+
+Four observations do not meet the criteria for a violation and are recorded for readers who use the article:
+
+1. The abstract does not report the number of patients in the matched analysis. The abstract gives group sizes of 42, 1,468, and 14,394, whereas the matched SBRT result is based on 25 and 70 patients. Of the 42 SBRT patients, 30 had a boost "directed at the pelvis with adequate follow-up" and 25 of these could be matched. The article does not define adequate follow-up. The first step excluded 29% of SBRT patients, 15% of IMRT patients, and 10% of brachytherapy patients. The article reports 12 SBRT patients in 2013, the last year of the study, so the excluded patients may be those diagnosed too recently to have follow-up.
+2. The matched HR for IMRT appears only in the abstract. The Results report no matched comparison of survival for IMRT.
+3. In the univariate analysis of Table 3, the HRs for the insurance groups appear to be shifted by one row, because their standard errors are about twice as large as in the adjusted model and their pattern matches the adjusted HRs of the neighboring rows.
+4. The values reported as biologically equivalent doses are on the scale of equivalent doses in 2 Gy fractions. A reader who compares these values with doses from other publications needs to know which scale each one uses (see @sec-dose).
+
+
+## Conclusion {#sec-conclusion}
+
+The abstract of @odonnell2018 concludes that patients with cervical cancer who received an SBRT boost had equal survival to patients who received brachytherapy. The Discussion and the Conclusions section describe survival as comparable. The result behind this conclusion is an HR of 1.477 with a confidence interval from 0.746 to 2.926, from a comparison of 25 patients with 70. This result is compatible with equal survival and with a rate of death almost three times as high. The article also concludes that the two techniques deliver a comparable dose, although no brachytherapy dose was available for the patients in the study. Neither conclusion follows from the results, which warrants two instances of @riv-2.8.
+
+The tables that support the analysis contain errors that a reader can identify and can not resolve. The matched groups are reported to contain more patients with comorbidities than the groups they were drawn from. The median follow-up reported for brachytherapy is shorter than the numbers at risk allow. The confidence interval for stage IVB disease requires more deaths than there were patients. The text and tables report opposite directions for chemotherapy. The number of matched IMRT patients is reported as 1,082 in Figure 1 and as 1,249 in Table 4. The counts beneath the second number sum to 1,254. These and the remaining findings are recorded in @tbl-riv-summary. Many of them are consistent with labels or values that were exchanged or mistyped when the tables were prepared. We did not find an error in the matched HRs themselves. Because the errors affect the description of the matched groups and the models that accompany the HRs, a reader can not verify the HRs from the article.
+
+Because neither conclusion on SBRT follows from the results, and because the errors reach all four tables, Figure 1, and the Results, we recommend a *substantial correction*. A notice that corrects individual values would leave the conclusion of equal survival in place. The conclusion is what citing works repeat. The article reports one main conclusion that does follow from its results, which is that survival after IMRT was worse than after brachytherapy. For this reason, and because authors with access to the data can correct the errors, we do not recommend immediate retraction. The [National Cancer Database](https://www.facs.org/quality-programs/cancer-programs/national-cancer-database/puf/) is available only to investigators at accredited cancer programs who apply for it, so most readers can not repeat the analysis themselves. The correction should do the following:
+
+1. Replace the conclusion of equal or comparable survival in the abstract, the Discussion, and the Conclusions section with a statement that the study could not determine whether survival after SBRT differs from survival after brachytherapy, and report the number of matched patients beside the HR.
+2. Remove the claim that the doses in this cohort were comparable, and the suggestion that SBRT may be an alternative on the basis of comparable dose and survival.
+3. Correct Tables 1 through 4, Figure 1, and the median follow-up after repeating the analyses from the original data.
+4. Report the matched analysis for IMRT and the univariate results for tumor size and clinical T stage.
+5. State why 12 SBRT, 214 IMRT, and 1,471 brachytherapy patients were excluded from the survival analysis.
+
+If the authors can not provide the corrected analyses, we recommend *retraction*. The conclusions on SBRT would then have no support in the article. The remaining results would depend on tables that are known to contain errors and can not be verified. This recommendation is our professional opinion based on the evidence set out above. The recommendation does not rest on any evidence of misconduct. Authors who have cited @odonnell2018 as evidence of equal survival should check that statement against the confidence interval.
+
+<!-- Generated from the "N-@riv-X.Y" declarations above; the render stops on a
+     number that is not in the taxonomy, and on a report with no declarations. -->
+
+```{=latex}
+% keep the RIV summary table on one page
+\needspace{12\baselineskip}
+```
+
+```{r}
+#| label: riv-summary
+#| results: asis
+#| echo: false
+riv <- riv_summary_table("reports/ACE2026003/index.qmd",
+  caption = "Summary of Research Integrity Violations identified in O'Donnell et al. (2018)",
+  label = "tbl-riv-summary")
+stopifnot(sum(riv$instances) == 24)
+```
+
+\clearpage
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
+
+\clearpage
+
+## Version history {.unnumbered}
+
+| Version | Date | DOI | Change |
+|:-:|:-----|:-------------|:----------|
+| 1 | 2026-12-29 | `r if (!is.null(rmarkdown::metadata$doi) && nzchar(rmarkdown::metadata$doi)) sprintf("[%s](https://doi.org/%s)", rmarkdown::metadata$doi, rmarkdown::metadata$doi) else "reserved at deposit"` | Initial publication. 24 instances across six categories. |
+
+: {tbl-colwidths="[9,16,41,34]"}
+
+Any change to a finding, RIV count, or recommendation creates a new version with a new version DOI. Superseded versions remain permanently resolvable.

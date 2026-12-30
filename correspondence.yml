@@ -37,7 +37,7 @@
 #     decision: ""            # set when a decision event is added
 
 correspondence:
-  updated: "2026-10-13"
+  updated: "2026-12-29"
   audits:
     - ace-id: "ACE2026001"
       recommendation: retraction
@@ -94,4 +94,14 @@ correspondence:
             - date: "2026-10-13"
               stage: sent
               note: "Report and cover letter sent to the Editor-in-Chief and the managing editor."
+          decision: ""
+    - ace-id: "ACE2026003"
+      recommendation: correction
+      threads:
+        - journal: "International Journal of Gynecological Cancer"
+          articles:
+            - label: "O'Donnell et al. (2018)"
+              doi: "10.1097/IGC.0000000000001200"
+          recipients: []
+          events: []
           decision: ""

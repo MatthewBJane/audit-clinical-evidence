@@ -14,8 +14,8 @@
 # report reads the version it was written under: its frozen helpers.R points
 # riv_summary_table() at that file, so a new version never relabels it.
 
-version: "1.1"
-date: "2026-10-10"
+version: "1.2"
+date: "2026-12-29"
 url: "https://auditclinicalevidence.org/riv.html"
 
 sections:
@@ -82,6 +82,9 @@ sections:
       - number: "2.7"
         name: Image and Figure Errors
         unit: figure or panel
+      - number: "2.8"
+        name: Conclusions Unsupported by the Reported Results
+        unit: distinct claim
   - number: 3
     title: Ethical Oversight and Transparency
     categories:

@@ -1,6 +1,6 @@
 ---
 title: "Research Integrity Violations"
-subtitle: "The ACE-RIV taxonomy, version 1.1"
+subtitle: "The ACE-RIV taxonomy, version 1.2"
 shorttitle: "Research Integrity Violations"
 
 author:
@@ -16,16 +16,16 @@ author:
 journal:
   title: "Audit Clinical Evidence"
 date: "2026-09-13"
-date-modified: "2026-10-10"
+date-modified: "2026-12-29"
 
-abstract: "The Audit Clinical Evidence (ACE) initiative classifies the problems it documents in audited studies using a standardized taxonomy of Research Integrity Violations (ACE-RIV). Each RIV has a stable number, a definition, the criteria that must be met to record it, the kind of evidence that supports a finding under it, and a rule for counting instances. Numbers never change meaning; RIVs are only added. This page is version 1.1 of the taxonomy."
+abstract: "The Audit Clinical Evidence (ACE) initiative classifies the problems it documents in audited studies using a standardized taxonomy of Research Integrity Violations (ACE-RIV). Each RIV has a stable number, a definition, the criteria that must be met to record it, the kind of evidence that supports a finding under it, and a rule for counting instances. Numbers never change meaning; RIVs are only added. This page is version 1.2 of the taxonomy."
 
 filters:
   - reports/_filters/ace-severity.lua
 
 # Link-preview text only (og:description); without it Quarto uses the whole
 # abstract, which social cards truncate mid-sentence.
-description: "A standardized taxonomy of 27 research integrity violations, each with defined criteria and a rule for counting instances."
+description: "A standardized taxonomy of 28 research integrity violations, each with defined criteria and a rule for counting instances."
 
 google-scholar: true   # Quarto emits the citation_* meta tags from the fields above
 
@@ -76,7 +76,7 @@ RIVs are not ranked. How much an instance matters depends on the article in whic
 
 ### What is not a RIV
 
-The taxonomy describes the integrity of the published record: whether what an article reports is internally consistent, consistent with the public record around it, and produced by the process it describes. It does not grade the quality of the science. A small sample, an underpowered design, a debatable choice of statistical model, a weak control condition, a conclusion that reads more into the results than they support, or a disagreement about interpretation is not a violation and is not recorded as one, unless the article omits something it committed to report (RIV 2.3) or misstates what a source says (RIV 1.11). ACE reports may comment on such matters where they bear on how the findings should be used, and say so when they do, but those comments carry no RIV number and no count. Conduct outside the audited article, such as an author's record on other papers, is likewise not a RIV in the audited article, although it may be cited as context under RIV 1.3 or RIV 4.2.
+The taxonomy describes the integrity of the published record: whether what an article reports is internally consistent, consistent with the public record around it, and produced by the process it describes. It does not grade the quality of the science. A small sample, an underpowered design, a debatable choice of statistical model, a weak control condition, or a disagreement about interpretation is not a violation and is not recorded as one, unless the article omits something it committed to report (RIV 2.3), misstates what a source says (RIV 1.11), or states a conclusion that its own results contradict or can not establish (RIV 2.8). ACE reports may comment on such matters where they bear on how the findings should be used, and say so when they do, but those comments carry no RIV number and no count. Conduct outside the audited article, such as an author's record on other papers, is likewise not a RIV in the audited article, although it may be cited as context under RIV 1.3 or RIV 4.2.
 
 ### Threshold of evidence and status of an instance
 
@@ -115,13 +115,13 @@ Numbers are stable from version 1.0 onward. A RIV keeps its number for as long a
 To cite the taxonomy:
 
 ::: {.ace-cite-apa}
-Jané, M. B. (2026). *Research Integrity Violations: The ACE-RIV taxonomy, version 1.1*. Audit Clinical Evidence. [https://auditclinicalevidence.org/riv.html](https://auditclinicalevidence.org/riv.html)
+Jané, M. B. (2026). *Research Integrity Violations: The ACE-RIV taxonomy, version 1.2*. Audit Clinical Evidence. [https://auditclinicalevidence.org/riv.html](https://auditclinicalevidence.org/riv.html)
 :::
 
 ```bibtex
 @techreport{ACERIV2026,
   author      = {Jané, Matthew B.},
-  title       = {Research Integrity Violations: The ACE-RIV taxonomy, version 1.1},
+  title       = {Research Integrity Violations: The ACE-RIV taxonomy, version 1.2},
   institution = {Audit Clinical Evidence},
   type        = {Taxonomy},
   year        = {2026},
@@ -435,6 +435,22 @@ Images, figures, or graphical data contain incorrect values, mislabeled axes or 
 [Counting]{.ace-riv-key} One instance per erroneous figure or panel.
 :::
 
+#### RIV 2.8: Conclusions Unsupported by the Reported Results {#riv-2-8}
+
+A conclusion stated in the article does not follow from the results the article reports. The reported results contradict the conclusion, or they can not establish it even if every reported value is correct.
+
+::: {.ace-riv-meta}
+[Criteria]{.ace-riv-key}
+
+(a) the article states the claim as a finding or conclusion of the study;
+(b) the article's own results contradict the claim, or can not establish it even if every reported value is correct; and
+(c) the gap can be shown from the article by logic or statistics alone, without clinical judgment or evidence from outside the article.
+
+[Typical evidence]{.ace-riv-key} a nonsignificant difference reported as evidence of equality without an equivalence or noninferiority test; a comparison with a group for which the compared quantity was not measured; a claimed difference between two groups that were never compared. A conclusion that others would word differently, or that is weak on clinical or methodological grounds, is not a RIV.
+
+[Counting]{.ace-riv-key} One instance per distinct claim, however many times the article repeats it.
+:::
+
 ## Section 3: Ethical Oversight and Transparency {#section-3-ethical-oversight-and-transparency}
 
 #### RIV 3.1: Failure to Disclose Conflicts of Interest {#riv-3-1}
@@ -564,6 +580,8 @@ The text contains unnatural synonyms produced by automated paraphrasing ("tortur
 :::
 
 ## Version history
+
+Version 1.2 (December 2026). RIV 2.8, Conclusions Unsupported by the Reported Results, added. Versions 1.0 and 1.1 listed a conclusion that reads more into the results than they support among the matters that are not violations. That statement now applies only to conclusions that do not meet the criteria of RIV 2.8. Existing numbers, names, definitions, criteria, and units of counting are unchanged.
 
 Version 1.1 (October 2026). Severity tiers removed. How much a violation matters depends on the article in which it occurs, so RIVs are no longer ranked, and the rules for reaching a recommendation are stated without them. Numbers, names, definitions, criteria, and units of counting are unchanged, so a finding recorded under version 1.0 means the same under version 1.1.
 

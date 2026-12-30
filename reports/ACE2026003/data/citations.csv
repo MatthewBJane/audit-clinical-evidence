@@ -1,0 +1,2 @@
+audited_doi,label,title,year,total,reviews,guidelines,reviews_downstream,spread_guidelines,retrieved,source,downstream_unique,downstream_guidelines
+10.1097/IGC.0000000000001200,O’Donnell (2018),"Stereotactic Body Radiation Therapy, Intensity-Modulated Radiation Therapy, and Brachytherapy Boost Modalities in Invasive Cervical Cancer: A Study of the National Cancer Data Base",2018,42,10,0,128,1,2026-12-29,OpenAlex,118,1
