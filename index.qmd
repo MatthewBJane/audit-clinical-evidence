@@ -12,17 +12,11 @@ body-classes: homepage
 resources:
   - ace-home.js
 
-# Three views of the same reports, each with its own template. Drafts are
-# left out of all three, as they are from the Reports page.
-#   ace-ticker  the scrolling strip of findings (each report's `highlights:`)
+# Two views of the same reports, each with its own template. Drafts are
+# left out of both, as they are from the Reports page.
 #   ace-totals  the four numbers under the hero (summed across reports)
 #   ace-latest  the two newest reports, as cards (same template as Reports)
 listing:
-  - id: ace-ticker
-    contents: "reports/*/index.qmd"
-    template: _ace-home-ticker.ejs.md
-    fields: [title, ace-id, highlights]
-    sort: "date desc"
   - id: ace-totals
     contents: "reports/*/index.qmd"
     template: _ace-home-totals.ejs.md
@@ -65,9 +59,6 @@ listing:
   </div>
 </div>
 ```
-
-::: {#ace-ticker}
-:::
 
 ::: {.ace-home-band #ace-record}
 ::: {#ace-totals}
