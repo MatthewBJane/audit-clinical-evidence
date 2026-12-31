@@ -75,6 +75,7 @@ format:
 
 # Shared, cosmetic: plot theme and ACE colors (safe to evolve site-wide).
 source("reports/helpers/themes.R")
+options(ace.font = "Roboto")   # read by the figure code, which runs without it
 # Frozen, per report: the analysis functions that produce findings.
 # (execute-dir is the project root, hence the full path.)
 source("reports/ACE2026001/helpers.R")
@@ -240,8 +241,43 @@ The results displayed in @tbl-grimmer show that of the nine GRIMMER cases, seven
 
 
 ```{r}
+#| label: code-grimmer
+#| eval: false
+# Reported PHQ-9 means and SDs, results table of the three-arm article
+# (DOI 10.1097/MD.0000000000016820). Each group has 23 patients.
+phq9 <- data.frame(
+  timepoint = rep(c("Baseline", "6 weeks", "12 weeks"), each = 3),
+  group     = rep(c("LMIE", "MICE", "Control"), times = 3),
+  mean      = c(16.12, 16.34, 15.95, 7.74, 7.83, 11.65, 3.65, 3.12, 8.54),
+  sd        = c(3.10, 2.58, 3.14, 3.26, 3.22, 3.28, 1.21, 1.18, 2.14)
+)
+
+# GRIMMER test: can n whole-number scores produce this mean and this SD, both rounded
+# to two decimals? The total of the scores and the total of their squares are then
+# whole numbers too, and both are even or both are odd.
+grimmer <- function(mean, sd, n) {
+  h <- .005 + 1e-9                         # half a unit in the last reported digit
+  totals <- ceiling(n * (mean - h)):floor(n * (mean + h))
+  totals <- totals[abs(totals / n - mean) <= h]
+  if (length(totals) == 0) return("impossible mean")
+  for (total in totals) {
+    low  <- (n - 1) * max(sd - h, 0)^2 + total^2 / n
+    high <- (n - 1) * (sd + h)^2 + total^2 / n
+    if (ceiling(low - 1e-9) > floor(high + 1e-9)) next
+    squares <- ceiling(low - 1e-9):floor(high + 1e-9)
+    if (any(squares %% 2 == total %% 2)) return("consistent")
+  }
+  "impossible SD"
+}
+phq9$result <- mapply(grimmer, phq9$mean, phq9$sd, n = 23)
+print(phq9)
+print(table(phq9$result))
+```
+
+```{r}
 #| label: tbl-grimmer
 #| tbl-cap: "GRIMMER consistency for reported PHQ-9 means and standard deviations."
+#| echo: false
 
 
 library(dplyr)
@@ -293,58 +329,73 @@ These failures cannot be explained away by rounding, by the scale, or by missing
 #| fig-width: 8
 #| fig-height: 4.6
 #| dev.args: !expr list(bg = "transparent")
+library(ggplot2)                           # install.packages("ggplot2")
 
-library(dplyr)
-library(tidyr)
-library(scrutiny)
-library(ggplot2)
+# Reported PHQ-9 means and SDs, results table of the three-arm article
+# (DOI 10.1097/MD.0000000000016820)
+phq9_values <- data.frame(
+  timepoint = rep(c("Baseline", "6 weeks", "12 weeks"), each = 3),
+  group     = rep(c("LMIE", "MICE", "Control"), times = 3),
+  mean      = c(16.12, 16.34, 15.95, 7.74, 7.83, 11.65, 3.65, 3.12, 8.54),
+  sd        = c(3.10, 2.58, 3.14, 3.26, 3.22, 3.28, 1.21, 1.18, 2.14)
+)
 
-expanded_grimmer <- phq9_grimmer_data |>
-  select(-n) |>
-  tidyr::crossing(candidate_n = 2:23)
+# GRIMMER test: can n whole-number scores produce this mean and this SD, both rounded
+# to two decimals? The total of the scores and the total of their squares are then
+# whole numbers too, and both are even or both are odd.
+grimmer <- function(mean, sd, n) {
+  h <- .005 + 1e-9                         # half a unit in the last reported digit
+  totals <- ceiling(n * (mean - h)):floor(n * (mean + h))
+  totals <- totals[abs(totals / n - mean) <= h]
+  if (length(totals) == 0) return("impossible mean")
+  for (total in totals) {
+    low  <- (n - 1) * max(sd - h, 0)^2 + total^2 / n
+    high <- (n - 1) * (sd + h)^2 + total^2 / n
+    if (ceiling(low - 1e-9) > floor(high + 1e-9)) next
+    squares <- ceiling(low - 1e-9):floor(high + 1e-9)
+    if (any(squares %% 2 == total %% 2)) return("consistent")
+  }
+  "impossible SD"
+}
 
-grimmer_results_n <- expanded_grimmer |>
-  scrutiny::grimmer_map(
-    x = Mean,
-    sd = SD,
-    n = candidate_n,
-    items = 1
-  ) |>
-  dplyr::transmute(consistent = consistency)
+# Repeat the test for every group size from 2 to the reported 23
+by_n <- merge(phq9_values, data.frame(n = 2:23))
+by_n$consistent <- mapply(grimmer, by_n$mean, by_n$sd, by_n$n) == "consistent"
 
-checked_grimmer <- expanded_grimmer |>
-  dplyr::bind_cols(grimmer_results_n) |>
-  dplyr::mutate(
-    Status = dplyr::if_else(consistent, "Consistent", "Inconsistent"),
-    Status = factor(Status, levels = c("Consistent", "Inconsistent")),
-    Timepoint = factor(Timepoint, levels = c("12 weeks", "6 weeks", "Baseline")),
-    Group = factor(Group, levels = c("LMIE", "MICE", "Control"))
-  )
+# For each group and size: at how many of the three timepoints is the pair possible?
+# A 3 would mean that the size resolves the failures of the group.
+possible_timepoints <- xtabs(consistent ~ group + n, data = by_n)
 
-reported_n <- unique(phq9_grimmer_data$n)
+by_n$status    <- factor(ifelse(by_n$consistent, "Consistent", "Inconsistent"))
+by_n$timepoint <- factor(by_n$timepoint, levels = c("12 weeks", "6 weeks", "Baseline"))
+by_n$group     <- factor(by_n$group, levels = c("LMIE", "MICE", "Control"))
 
-ggplot(checked_grimmer, aes(x = candidate_n, y = Timepoint)) +
-  # the reported sample size
-  annotate("rect",
-    xmin = reported_n - 0.5, xmax = reported_n + 0.5, ymin = 0.5, ymax = 3.5,
-    fill = ace_purple, alpha = 0.16, colour = NA
-  ) +
-  geom_point(aes(fill = Status, colour = Status), shape = 22, size = 4.4, stroke = 0.6) +
-  facet_grid(Group ~ .) +
-  scale_fill_manual(values = c("Consistent" = ace_blue, "Inconsistent" = "transparent")) +
-  scale_colour_manual(values = c("Consistent" = ace_blue_dark, "Inconsistent" = ace_axis)) +
+font <- getOption("ace.font", "")          # this page uses Roboto; "" is your default font
+grey <- "#767676"
+
+ggplot(by_n, aes(x = n, y = timepoint)) +
+  annotate("rect", xmin = 22.5, xmax = 23.5, ymin = 0.5, ymax = 3.5,
+           fill = "#e262e2", alpha = 0.16) +               # the reported group size
+  geom_point(aes(fill = status, colour = status), shape = 22, size = 4.4, stroke = 0.6) +
+  facet_grid(group ~ .) +
+  scale_fill_manual(values = c("Consistent" = "#03e5ff", "Inconsistent" = "transparent")) +
+  scale_colour_manual(values = c("Consistent" = "#02cfe6", "Inconsistent" = grey)) +
   scale_x_continuous(breaks = 2:23, expand = expansion(add = 0.6)) +
   scale_y_discrete(expand = expansion(add = 0.45)) +
   labs(x = "Candidate group sample size", y = NULL, fill = NULL, colour = NULL) +
-  theme_ace() +
+  guides(fill = guide_legend(override.aes = list(size = 4))) +
+  theme_minimal(base_size = 12, base_family = font) +
   theme(
-    axis.line = element_blank(),
-    axis.ticks = element_blank(),
-    strip.text = element_text(face = "bold", colour = ace_text, hjust = 0.5),
+    panel.grid = element_blank(),
+    axis.title = element_text(face = "bold", colour = grey),
+    axis.text = element_text(colour = grey),
+    strip.text = element_text(face = "bold", colour = grey, hjust = 0.5),
     panel.spacing.y = unit(8, "pt"),
-    legend.key.size = unit(12, "pt")
-  ) +
-  guides(fill = guide_legend(override.aes = list(size = 4)))
+    legend.position = "top",
+    legend.text = element_text(colour = grey),
+    legend.key.size = unit(12, "pt"),
+    plot.margin = margin(8, 8, 8, 8)
+  )
 ```
 
 
@@ -556,8 +607,54 @@ Since the two-arm article prints a probability value on every category row, we r
 @tbl-baseline-p collects the continuous baseline comparisons in the two articles that print probability values, with the value each article shows and the value its own numbers produce, and @tbl-baseline-cat-a and @tbl-baseline-cat-b do the same for the categorical comparisons, with the counts each test starts from laid out by group and level. The two-arm article reports a value on every level's row; the three-arm article reports one value per variable, for a table of its levels against all three groups.
 
 ```{r}
+#| label: code-baseline-continuous
+#| eval: false
+# Means and SDs in Table 1 of each article, 23 patients per group, with the
+# p value the article reports.
+two_arm <- read.csv(strip.white = TRUE, text = "
+variable, m1, s1, m2, s2, reported
+Age, 53.4, 6.3, 52.9, 7.8, 0.812
+Body mass index, 29.4, 3.5, 30.2, 2.4, 0.371
+Comorbidities, 1.67, 0.83, 1.72, 0.68, 0.824
+")
+three_arm <- read.csv(strip.white = TRUE, text = "
+variable, m1, s1, m2, s2, m3, s3, reported
+Age, 52.6, 7.1, 53.4, 6.3, 52.9, 7.8, 0.93
+Body mass index, 29.8, 2.8, 29.4, 3.5, 30.2, 2.4, 0.65
+Resting heart rate, 87.2, 19.4, 85.6, 21.8, 86.5, 22.3, 0.97
+Resting systolic BP, 122.5, 18.3, 117.2, 23.4, 120.4, 22.7, 0.71
+Resting diastolic BP, 79.4, 10.2, 78.6, 11.5, 76.4, 9.8, 0.61
+Ejection fraction, 34.2, 4.8, 37.5, 5.6, 36.3, 3.4, 0.06
+Peak oxygen uptake, 15.42, 3.4, 15.17, 3.6, 14.85, 3.7, 0.86
+")
+n <- 23
+
+# Two-arm article: two-sample t test from the means and SDs
+t_stat <- with(two_arm, (m1 - m2) / sqrt((s1^2 + s2^2) / n))
+two_arm$recomputed <- 2 * pt(-abs(t_stat), df = 2 * n - 2)
+
+# Three-arm article: one-way analysis of variance from the means and SDs
+means <- as.matrix(three_arm[c("m1", "m2", "m3")])
+sds   <- as.matrix(three_arm[c("s1", "s2", "s3")])
+f_stat <- n * apply(means, 1, var) / rowMeans(sds^2)
+three_arm$recomputed <- pf(f_stat, 2, 3 * n - 3, lower.tail = FALSE)
+
+# Agreement to the last reported digit, and to within one unit of it
+compare <- function(d, digits) {
+  gap <- abs(round(d$recomputed, digits) - d$reported)
+  data.frame(variable = d$variable, reported = d$reported,
+             recomputed = round(d$recomputed, digits),
+             exact = gap < 1e-9, within_one_unit = gap < 10^-digits + 1e-9)
+}
+continuous <- rbind(compare(two_arm, 3), compare(three_arm, 2))
+print(continuous)
+print(colSums(continuous[c("exact", "within_one_unit")]))
+```
+
+```{r}
 #| label: tbl-baseline-p
 #| tbl-cap: "Reported and recomputed probability values for the continuous baseline comparisons."
+#| echo: false
 
 baseline_row <- function(article, comparison, reported, recomputed, test, digits) {
   data.frame(
@@ -596,8 +693,53 @@ yesno_tt(
 ```
 
 ```{r}
+#| label: code-baseline-two-arm
+#| eval: false
+# Counts in Table 1 of the two-arm article (DOI 10.1097/MD.0000000000015344).
+# Rows are the study and control groups (23 patients each), columns the categories.
+counts <- list(
+  "Gender"         = rbind(study = c(men = 18, women = 5),      control = c(17, 6)),
+  "Marital status" = rbind(study = c(single = 19, married = 4), control = c(17, 6)),
+  "Education"      = rbind(study = c(none = 5, primary = 4, middle_or_more = 14),
+                           control = c(3, 5, 15))
+)
+# The p value the article reports on the row of each category
+reported <- list("Gender" = c(.965, .889), "Marital status" = c(.931, .761),
+                 "Education" = c(.706, .864, .957))
+
+# Four tests of a table of counts
+four_tests <- function(tab) {
+  expected <- outer(rowSums(tab), colSums(tab)) / sum(tab)
+  g <- 2 * sum(tab * log(tab / expected))
+  c(chisq  = suppressWarnings(chisq.test(tab, correct = FALSE)$p.value),
+    yates  = suppressWarnings(chisq.test(tab, correct = TRUE)$p.value),
+    g      = pchisq(g, (nrow(tab) - 1) * (ncol(tab) - 1), lower.tail = FALSE),
+    fisher = fisher.test(tab)$p.value)
+}
+
+# Read each reported value as one category against the rest of the group. The two
+# categories of gender (and of marital status) give the same table and one p value.
+categorical <- do.call(rbind, lapply(names(counts), function(v) {
+  tab <- counts[[v]]
+  do.call(rbind, lapply(seq_len(ncol(tab)), function(j) {
+    p <- four_tests(cbind(tab[, j], rowSums(tab) - tab[, j]))
+    data.frame(variable = v, category = colnames(tab)[j], reported = reported[[v]][j],
+               t(round(p, 3)),
+               reproduces = any(abs(round(p, 3) - reported[[v]][j]) < .001 + 1e-9))
+  }))
+}))
+print(categorical)
+print(sum(!categorical$reproduces))        # values that no test reproduces
+
+# Education tested as one table with three categories
+education <- four_tests(counts[["Education"]])
+print(round(education, 3))
+```
+
+```{r}
 #| label: tbl-baseline-cat-a
 #| tbl-cap: "Reported and recomputed probability values for the categorical baseline comparisons in the two-arm article, with each reported value read as a comparison of its level against the rest of the group."
+#| echo: false
 
 # Level columns for a contingency table: Roman numerals under each group,
 # made unique across groups by trailing spaces (invisible in HTML and LaTeX).
@@ -654,8 +796,36 @@ yesno_tt(
 ```
 
 ```{r}
+#| label: code-baseline-three-arm
+#| eval: false
+# Counts in Table 1 of the three-arm article (DOI 10.1097/MD.0000000000016820).
+# Rows are the LMIE, MICE, and non-exercised groups (23 patients each).
+counts <- list(
+  "Gender"         = rbind(c(16, 7), c(18, 5), c(17, 6)),
+  "Education"      = rbind(c(3, 7, 13), c(5, 4, 14), c(3, 5, 15)),
+  "Marital status" = rbind(c(15, 8), c(19, 4), c(17, 6))
+)
+reported <- c("Gender" = .94, "Education" = .81, "Marital status" = .80)
+
+# Chi-squared, likelihood ratio (G), and Fisher's exact test
+three_tests <- function(tab) {
+  expected <- outer(rowSums(tab), colSums(tab)) / sum(tab)
+  g <- 2 * sum(tab * log(tab / expected))
+  c(chisq  = suppressWarnings(chisq.test(tab, correct = FALSE)$p.value),
+    g      = pchisq(g, (nrow(tab) - 1) * (ncol(tab) - 1), lower.tail = FALSE),
+    fisher = fisher.test(tab)$p.value)
+}
+p_values <- t(sapply(counts, three_tests))
+
+# Does any test agree with the reported value to within one unit of its last digit?
+reproduces <- apply(abs(round(p_values, 2) - reported) < .01 + 1e-9, 1, any)
+print(data.frame(reported, round(p_values, 3), reproduces))
+```
+
+```{r}
 #| label: tbl-baseline-cat-b
 #| tbl-cap: "Reported and recomputed probability values for the categorical baseline comparisons in the three-arm article, one test per variable across its three groups."
+#| echo: false
 
 # One row per variable: counts by group (LMIE, MICE, non-exercised) and level.
 n_lv <- 3
@@ -703,6 +873,21 @@ The reported PHQ-9 outcomes imply extremely large treatment effects. In meta-ana
 
 Using the values reported in the three-arm article, this report estimates the 12-week between-group standardized mean differences as --2.81 for the low-to-moderate intensity exercise group and --3.14 for the moderate-intensity continuous exercise group, each compared with the non-exercised control group. These values imply that, after 12 weeks, the exercise groups had PHQ-9 scores approximately three standard deviations lower than the control group.
 
+```{r}
+#| label: code-smd
+#| eval: false
+# PHQ-9 at 12 weeks in the three-arm article (DOI 10.1097/MD.0000000000016820),
+# 23 patients per group
+m <- c(LMIE = 3.65, MICE = 3.12, control = 8.54)
+s <- c(LMIE = 1.21, MICE = 1.18, control = 2.14)
+
+# Standardized mean difference: difference in means divided by the pooled SD.
+# The groups are the same size, so the pooled variance is the mean of the two.
+exercise <- c("LMIE", "MICE")
+smd <- (m[exercise] - m[["control"]]) / sqrt((s[exercise]^2 + s[["control"]]^2) / 2)
+print(round(smd, 2))
+```
+
 These effects are implausibly large in the context of clinical trials. According to the benchmarks proposed by @sawilowsky2009, standardized mean differences above 0.80 are considered large, values above 1.20 are considered very large, and values above 2.00 are considered huge. The reported Abdelbasset effects exceed even the “huge” benchmark by approximately one entire standard deviation. Although effect-size benchmarks are only descriptive heuristics and cannot by themselves establish an error, effects of this magnitude warrant explanation, particularly when combined with the duplicated publication pattern (@sec-duplicated), GRIMMER failures (@sec-grimmer), and other internal inconsistencies documented in this report.
 
 The articles do not comment on the size of these effects, compare them with earlier trials, or point to anything about the intervention or the sample that would account for them. A reporting error does not explain them either: the standardized mean differences are recomputed from the means, standard deviations, and group sizes printed in the three-arm article, and the two smaller articles print the same values. This warrants two instances of 2-@riv-2.1 for the two extreme between-group effects.
@@ -738,6 +923,59 @@ Until retractions are issued, meta-analysts, guideline developers, and readers s
 
 
 
+
+```{r}
+#| label: code-checks
+#| include: false
+# Each code block shown to readers runs on its own (no helper files, no earlier
+# block, base R plus ggplot2 for the figure). Here every block runs once more, away
+# from the objects of this report, and the render stops if its results differ from the
+# ones used in the text and the tables above.
+run_block <- function(label) {
+  env <- new.env(parent = parent.env(globalenv()))
+  utils::capture.output(eval(parse(text = knitr::knit_code$get(label)), env))
+  env
+}
+same <- function(a, b, tol = 1e-8) isTRUE(all.equal(unname(a), unname(b), tolerance = tol, check.attributes = FALSE))
+
+b <- run_block("code-grimmer")
+published <- grimmer_tt(phq9_grimmer_data, mean_col = Mean, sd_col = SD, n_col = n,
+                        id_cols = c("Timepoint", "Group"), table = FALSE)
+stopifnot(same(b$phq9$mean, as.numeric(published$Mean)), same(b$phq9$sd, as.numeric(published$SD)),
+          identical(b$phq9$result == "consistent", published$Consistent == "Yes"),
+          identical(b$phq9$result == "impossible mean", grepl("^GRIM inconsistent", published$Reason)),
+          sum(b$phq9$result != "consistent") == 7)
+
+# The same test at every candidate sample size, against the scrutiny package
+grid <- tidyr::crossing(dplyr::select(phq9_grimmer_data, -n), n = 2:23)
+grid$published <- scrutiny::grimmer_map(grid, x = Mean, sd = SD, n = n, items = 1)$consistency
+grid$block <- mapply(b$grimmer, as.numeric(grid$Mean), as.numeric(grid$SD), grid$n) == "consistent"
+stopifnot(nrow(grid) == 198, identical(grid$published, grid$block),
+          nrow(by_n) == 198, sum(by_n$consistent) == sum(grid$published), max(possible_timepoints) < 3)
+
+b <- run_block("code-baseline-continuous")
+stopifnot(same(b$two_arm$recomputed, a_cont$recomputed), same(b$two_arm$reported, a_cont$reported),
+          same(b$three_arm$recomputed, b_cont$recomputed), same(b$three_arm$reported, b_cont$reported),
+          same(sum(b$continuous$exact), cont_exact), all(b$continuous$within_one_unit))
+
+b <- run_block("code-baseline-two-arm")
+stopifnot(same(b$categorical$reported, a_level_rows$reported),
+          same(b$categorical$chisq, round(a_level_rows$chisq, 3)),
+          same(b$categorical$fisher, round(a_level_rows$fisher, 3)),
+          sum(!b$categorical$reproduces) == cat_fail_a, same(b$education[["fisher"]], a_educ_p$fisher),
+          same(b$categorical$yates[c(1, 3)], round(c(a_gender_p$yates, a_marital_p$yates), 3)),
+          same(b$categorical$g[c(1, 3)], round(c(a_gender_p$g, a_marital_p$g), 3)))
+
+b <- run_block("code-baseline-three-arm")
+stopifnot(same(b$p_values[, "fisher"], c(b_gender_p$fisher, b_educ_p$fisher, b_marital_p$fisher)),
+          same(b$p_values[, "chisq"], c(b_gender_p$chisq, b_educ_p$chisq, b_marital_p$chisq)),
+          same(b$p_values["Marital status", "g"], b_marital_p$g),
+          same(b$reproduces, c(TRUE, TRUE, FALSE)))
+
+# Standardized mean differences given in the text
+b <- run_block("code-smd")
+stopifnot(same(round(b$smd, 2), c(-2.81, -3.14)))
+```
 
 ```{r}
 #| label: riv-summary

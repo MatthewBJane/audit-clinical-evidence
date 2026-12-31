@@ -81,6 +81,7 @@ format:
 
 # Shared, cosmetic: plot theme and ACE colors (safe to evolve site-wide).
 source("reports/helpers/themes.R")
+options(ace.font = "Roboto", ace.mono = "Roboto Mono")   # read by the figure code, which runs without them
 # Frozen, per report: the analysis functions that produce findings.
 # (execute-dir is the project root, hence the full path.)
 source("reports/ACE2026002/helpers.R")
@@ -863,8 +864,82 @@ We located `r ma_n` meta-analyses that include @singh1997 and report a study-lev
 The values that recur across meta-analyses show how the error was made. Four meta-analyses [@cooney2013; @heinzel2015; @rhyner2016; @kvam2016], one of them the Cochrane review, report exactly `r fmt_es(-wrong_bdi, 2)`, the Hedges' *g* that results when a meta-analyst treats the values in parentheses for the post-intervention BDI scores as SDs. The values of −2.70 and −2.77 [@krogh2017; @silveira2013] are Hedges' *g* and Cohen's *d* for the post-intervention HRSD scores under the same misreading. In these cases the arithmetic is correct and only the input is wrong, because the meta-analysts did what the table told them to do. The other values beyond the bound can not be reproduced from any single outcome in Table 3 under either reading, so their inputs can not be identified from the values alone. Four of them [@schuch2016a; @schuch2016b; @hooper2018; @rossi2024] report −3.11 or −3.10. The network meta-analysis of 218 trials by @noetel2024 publishes its extracted data, in which the baseline and 10-week values of this trial appear with the values in parentheses entered as SDs (1.8, 2.4, 1.7, and 2.0 for the BDI). Its model is arm-based, with each arm's change from baseline divided by that arm's baseline SD and corrected for small samples, and gives the exercise arm a standardized change of −6.06 on the BDI against −2.55 for the control arm, a difference of −3.52 (−5.03 on the HRSD). All of these values are larger than any reading of the article's tables can produce.
 
 ```{r}
+#| label: code-effects
+#| eval: false
+# Depression outcomes in Table 3: mean and (value in parentheses) before and after,
+# for 17 exercise and 15 control subjects
+t3 <- read.csv(strip.white = TRUE, text = "
+outcome, pre_ex, v_pre_ex, post_ex, v_post_ex, pre_ct, v_pre_ct, post_ct, v_post_ct
+BDI total, 21.3, 1.8, 9.8, 2.4, 18.4, 1.7, 13.8, 2.0
+BDI psychological, 13.0, 1.4, 6.3, 2.0, 11.9, 1.0, 8.5, 1.6
+BDI somatic, 8.2, 0.6, 3.5, 0.7, 6.5, 0.4, 5.5, 0.8
+HRSD, 12.3, 0.9, 5.3, 1.3, 11.4, 1.0, 8.9, 1.3
+GDS, 16.9, 1.6, 8.6, 1.8, 13.9, 1.4, 12.0, 1.8
+DSM-IV symptoms, 5.2, 0.4, 2.0, 0.4, 4.6, 0.4, 3.3, 0.6
+")
+n_ex <- 17
+n_ct <- 15
+
+# Standardized mean differences (SMDs), exercise minus control, with the values in
+# parentheses multiplied by k_ex and k_ct to turn them into SDs
+smds <- function(k_ex, k_ct) with(t3, {
+  pool <- function(a, b) sqrt(((n_ex - 1) * a^2 + (n_ct - 1) * b^2) / (n_ex + n_ct - 2))
+  g    <- 1 - 3 / (4 * (n_ex + n_ct) - 9)          # Hedges' small-sample correction
+  sd_change <- function(a, b, r = .8) sqrt(a^2 + b^2 - 2 * r * a * b)
+  post   <- post_ex - post_ct
+  change <- (post_ex - pre_ex) - (post_ct - pre_ct)
+  sd_post <- pool(v_post_ex * k_ex, v_post_ct * k_ct)
+  data.frame(
+    outcome,
+    cohen_d = post / sd_post,
+    hedges_g = g * post / sd_post,
+    glass_delta = post / (v_post_ct * k_ct),
+    change_by_baseline_sd = g * change / pool(v_pre_ex * k_ex, v_pre_ct * k_ct),
+    change_by_change_sd = g * change / pool(sd_change(v_pre_ex, v_post_ex) * k_ex,
+                                            sd_change(v_pre_ct, v_post_ct) * k_ct))
+})
+as_se <- smds(sqrt(n_ex), sqrt(n_ct))              # correct: the values are SEs
+as_sd <- smds(1, 1)                                # as the tables label them
+print(as_se, digits = 3)
+print(as_sd, digits = 3)
+
+# The largest SMD that the article can support, by type
+limit_post      <- min(as_se[c("cohen_d", "hedges_g", "glass_delta")])
+limit_baseline  <- min(as_se$change_by_baseline_sd)
+limit_change_sd <- min(as_se$change_by_change_sd)
+print(c(post_test = limit_post, change_by_baseline_sd = limit_baseline,
+        change_by_change_sd = limit_change_sd), digits = 3)
+
+# The SMD that each meta-analysis assigns to this trial
+assigned <- c(
+  "Schuch 2016a" = -3.11, "Heissel 2023" = -3.46, "Kvam 2016" = -1.75, "Cooney 2013" = -1.75,
+  "Gordon 2018" = -1.03, "Rosenbaum 2014" = -3.05, "Lawlor 2001" = -0.45, "Rethorst 2009" = -2.20,
+  "Silveira 2013" = -2.77, "Cunha 2024" = -3.98, "Yu 2022" = -5.04, "Krogh 2017" = -2.70,
+  "Schuch 2016b" = -3.11, "Rossi 2024" = -3.10, "Dauwan 2021" = -3.38, "Nebiker 2018" = -3.83,
+  "Heinzel 2015" = -1.75, "Rhyner 2016" = -1.75, "Stubbs 2016" = -2.42, "Dai 2024" = -1.28,
+  "Hooper 2018" = -3.11, "Li 2026" = -1.62, "Liu 2011" = -0.52, "Noetel 2024" = -3.52)
+
+# Defensible: within the post-test limit, or one of the three change-score SMDs
+change_score <- c("Gordon 2018", "Dai 2024", "Li 2026")
+defensible <- assigned >= limit_post | names(assigned) %in% change_score
+print(sort(assigned[defensible]))
+print(c(located = length(assigned), not_defensible = sum(!defensible),
+        beyond_both_change_limits = sum(assigned < limit_change_sd),
+        median = median(assigned)))
+
+# Noetel 2024: change in each arm divided by its own baseline value, read as an SD,
+# with a small-sample correction, then exercise minus control
+arm <- function(pre, post, v, n) (post - pre) / v * (1 - 3 / (4 * n - 9))
+noetel <- with(t3, data.frame(outcome, exercise = arm(pre_ex, post_ex, v_pre_ex, n_ex),
+                              control = arm(pre_ct, post_ct, v_pre_ct, n_ct)))
+noetel$difference <- noetel$exercise - noetel$control
+print(noetel[noetel$outcome %in% c("BDI total", "HRSD"), ], digits = 3)
+```
+
+```{r}
 #| label: tbl-ma-effects
 #| tbl-cap: "Effect sizes assigned to Singh, Clements, and Fiatarone (1997) by meta-analyses that include it, against the largest value the article's own numbers support."
+#| echo: false
 
 # A DOI becomes a link. One entry (a thesis) has only a ProQuest URL, which
 # contains characters that break a LaTeX table cell, so the PDF shows a label.
@@ -926,37 +1001,84 @@ yesno_tt(
 #| fig-width: 8
 #| fig-height: 6.2
 #| dev.args: !expr list(bg = "transparent")
+library(ggplot2)                                   # install.packages("ggplot2")
 
-library(ggplot2)
+# The standardized mean difference (SMD) that each meta-analysis assigns to this trial
+ma_plot <- read.csv(strip.white = TRUE, text = "
+study, smd
+Schuch 2016a, -3.11
+Heissel 2023, -3.46
+Kvam 2016, -1.75
+Cooney 2013, -1.75
+Gordon 2018, -1.03
+Rosenbaum 2014, -3.05
+Lawlor 2001, -0.45
+Rethorst 2009, -2.20
+Silveira 2013, -2.77
+Cunha 2024, -3.98
+Yu 2022, -5.04
+Krogh 2017, -2.70
+Schuch 2016b, -3.11
+Rossi 2024, -3.10
+Dauwan 2021, -3.38
+Nebiker 2018, -3.83
+Heinzel 2015, -1.75
+Rhyner 2016, -1.75
+Stubbs 2016, -2.42
+Dai 2024, -1.28
+Hooper 2018, -3.11
+Li 2026, -1.62
+Liu 2011, -0.52
+Noetel 2024, -3.52
+")
 
-ma_plot <- ma |>
-  mutate(study = reorder(study, size),
-         status = factor(ifelse(defensible, "Within what the article supports",
-                                "Beyond any defensible extraction"),
-                         levels = c("Within what the article supports", "Beyond any defensible extraction")))
+# Largest SMDs that Table 3 supports with the values in parentheses read as SEs, for
+# 17 exercise and 15 control subjects (the block above the table compares all outcomes)
+# Post-test: Glass's delta for the HRSD, 5.3 against 8.9 with a control SE of 1.3
+limit_post_plot <- (5.3 - 8.9) / (1.3 * sqrt(15))
+# Change divided by the baseline SD: Hedges' g for the somatic subscale of the BDI,
+# 8.2 (0.6) to 3.5 against 6.5 (0.4) to 5.5
+baseline_sd <- sqrt((16 * 17 * 0.6^2 + 14 * 15 * 0.4^2) / 30)
+limit_change_plot <- ((3.5 - 8.2) - (5.5 - 6.5)) / baseline_sd * (1 - 3 / (4 * 32 - 9))
 
-ggplot(ma_plot, aes(x = effect, y = study)) +
-  annotate("rect", xmin = -bound_change, xmax = 0, ymin = -Inf, ymax = Inf, fill = ace_blue, alpha = 0.08) +
-  annotate("rect", xmin = -bound_post, xmax = 0, ymin = -Inf, ymax = Inf, fill = ace_blue, alpha = 0.16) +
-  geom_segment(aes(x = 0, xend = effect, yend = study), color = ace_axis, linewidth = 0.35, alpha = 0.6) +
-  # coloured by status so the points read on both the light and dark page:
-  # blue = within what the article supports, magenta = beyond any defensible extraction
+# Three meta-analyses extracted change scores that the article supports
+ok <- ma_plot$smd >= limit_post_plot | ma_plot$study %in% c("Gordon 2018", "Dai 2024", "Li 2026")
+ma_plot$status <- ifelse(ok, "defensible", "beyond")
+ma_plot$study  <- reorder(ma_plot$study, -ma_plot$smd)
+
+font <- getOption("ace.font", "")                  # this page uses Roboto; "" is your default font
+mono <- getOption("ace.mono", "mono")
+grey <- "#767676"
+range_label <- function(x, label) {
+  annotate("text", x = x, y = nrow(ma_plot) + 0.9, label = label, family = mono,
+           size = 2.5, color = grey, lineheight = 0.9)
+}
+
+ggplot(ma_plot, aes(x = smd, y = study)) +
+  annotate("rect", xmin = limit_change_plot, xmax = 0, ymin = -Inf, ymax = Inf, fill = "#03e5ff", alpha = 0.08) +
+  annotate("rect", xmin = limit_post_plot, xmax = 0, ymin = -Inf, ymax = Inf, fill = "#03e5ff", alpha = 0.16) +
+  geom_segment(aes(x = 0, xend = smd, yend = study), color = grey, linewidth = 0.35, alpha = 0.6) +
   geom_point(aes(fill = status, colour = status), shape = 21, size = 3.2, stroke = 0.6) +
-  scale_fill_manual(values = c("Within what the article supports" = ace_blue,
-                               "Beyond any defensible extraction" = ace_purple)) +
-  scale_colour_manual(values = c("Within what the article supports" = ace_blue_dark,
-                                 "Beyond any defensible extraction" = ace_purple_dark)) +
-  annotate("text", x = -bound_post / 2, y = ma_n + 0.9, label = "post-test\nrange", family = "Roboto Mono",
-           size = 2.5, color = ace_text, hjust = 0.5, lineheight = 0.9) +
-  annotate("text", x = -(bound_post + bound_change) / 2, y = ma_n + 0.9, label = "change-score\nrange", family = "Roboto Mono",
-           size = 2.5, color = ace_text, hjust = 0.5, lineheight = 0.9) +
+  scale_fill_manual(values = c(defensible = "#03e5ff", beyond = "#e262e2")) +
+  scale_colour_manual(values = c(defensible = "#02cfe6", beyond = "#cf50cf")) +
+  range_label(limit_post_plot / 2, "post-test\nrange") +
+  range_label((limit_post_plot + limit_change_plot) / 2, "change-score\nrange") +
   scale_x_continuous(limits = c(-5.3, 0), breaks = -5:0, labels = function(x) sub("^-", "\u2212", x),
                      expand = expansion(mult = c(0.02, 0))) +
   scale_y_discrete(expand = expansion(add = c(0.6, 2.0))) +
   coord_cartesian(clip = "off") +
   labs(x = "SMD assigned to Singh, Clements, and Fiatarone (1997)", y = NULL) +
-  theme_ace() +
-  theme(legend.position = "none")
+  theme_minimal(base_size = 12, base_family = font) +
+  theme(
+    legend.position = "none",
+    panel.grid = element_blank(),
+    axis.line = element_line(color = grey, linewidth = 0.35),
+    axis.ticks = element_line(color = grey, linewidth = 0.35),
+    axis.ticks.length = unit(3, "pt"),
+    axis.title = element_text(face = "bold", color = grey),
+    axis.text = element_text(color = grey),
+    plot.margin = margin(8, 8, 8, 8)
+  )
 ```
 
 Two forest plots, the figures in which a meta-analysis lists each study's effect size beside the pooled estimate, show where this trial's effect sits inside a published synthesis. In the meta-analysis of exercise for depression in older adults by @cunha2024, this trial enters three times, as "Singh et al., 1997a", "1997b.1", and "1997b.2", with effect sizes of −3.02, −3.55, and −3.98 (@fig-cunha). These are the three largest effects in the analysis, where the next largest is −1.34 and the pooled estimate is −0.94. In the meta-analysis of neuromuscular exercise interventions by @nebiker2018, this trial has an effect of −3.83 and a control group of 19 subjects, four more than the trial had (@fig-nebiker). This entry is the largest effect in the analysis, more than twice the next largest.
@@ -993,9 +1115,67 @@ Both statements can not be true, but the article reports enough to determine whi
 
 Beneath the mean age of each group, Table 1 reports the age range, 61 to 82 years in the exercise group and 60 to 84 years in the control group. A standard deviation limits how far apart the youngest and oldest subjects can be. The widest range a group can have for a given SD arises when one subject sits at each end of the range and every other subject sits exactly at the mean, because that arrangement spreads the ages as far as possible while adding the least to the SD. For a group of $n$ subjects with standard deviation $s$, that widest possible range is $s\sqrt{2(n-1)}$. A reported range wider than this can not come from a group with that SD. If the value of 1.5 for the exercise group is an SD, even one as large as 1.55 before rounding, the ages of its 17 subjects could span at most `r fmt_n(age_range$max_if_sd[1])` years, against a reported span of `r age_range$span[1]` years. If the value of 2.0 for the control group is an SD, the ages of its 15 subjects could span at most `r fmt_n(age_range$max_if_sd[2])` years, against a reported `r age_range$span[2]` years. If the value of 1.2 in the abstract is an SD, the ages of all 32 subjects could span at most `r fmt_n(age_range$max_if_sd[3])` years, against a reported `r age_range$span[3]` years. The values in parentheses can not be SDs. If they are standard errors (SEs), the implied SDs are `r fmt_n(age_range$sd_if_se[1])`, `r fmt_n(age_range$sd_if_se[2])`, and `r fmt_n(age_range$sd_if_se[3])` years, which fit the reported ranges.
 
+```{r}
+#| label: code-age-range
+#| eval: false
+# Age: value in parentheses, youngest, and oldest subject (Table 1 and the abstract)
+age <- data.frame(
+  group    = c("Exercise", "Control", "All subjects (abstract)"),
+  n        = c(17, 15, 32),
+  value    = c(1.5, 2.0, 1.2),
+  youngest = c(61, 60, 60),
+  oldest   = c(82, 84, 84)
+)
+age$range <- age$oldest - age$youngest
+
+# Widest range that n subjects can have if the value is an SD: one subject at each
+# end and the rest at the mean. The value is taken at the top of its rounding interval.
+age$widest_if_sd <- (age$value + .05) * sqrt(2 * (age$n - 1))
+age$possible_as_sd <- age$range <= age$widest_if_sd
+
+# The SD if the value is a standard error
+age$sd_if_se <- age$value * sqrt(age$n)
+print(age, digits = 3)
+```
+
 ![Panel A shows Table 3 of @singh1997, the depression outcomes for the whole groups. Panel B shows Table 4, the same outcomes by diagnostic subgroup. Pink marks the BDI and HRSD parentheticals in Table 3, every one of which is below the smallest standard deviation that the subgroup means in Table 4 allow. Blue marks the footnotes stating what the parentheses contain.](images/singh_tables_3_4_annotated.png){#fig-tables-3-4}
 
 The outcome tables can also be checked against each other, because Table 4 breaks the BDI and HRSD outcomes of Table 3 down by diagnostic subgroup, with 7 exercise and 10 control subjects with minor depression and 9 exercise and 4 control subjects with major depression (see panel B of @fig-tables-3-4). The one dysthymic subject in each group is in neither subgroup. The variance of a whole group (the square of its SD) equals the variance within the subgroups plus the variance between the subgroup means. Neither part can be negative, so the spread of the subgroup means alone puts a lower bound on the SD of the whole group, whatever the spread within each subgroup. For the exercise group at baseline, the subgroup BDI means of 16.7 and 24.6 around a whole-group mean of 21.3 require a whole-group SD of at least `r fmt_n(t3_floor$floor[t3_floor$outcome == "BDI total" & t3_floor$group == "Exercise" & t3_floor$time == "Pre"], 2)`. Table 3 reports 1.8. This bound holds with every reported mean free to fall anywhere within its rounding interval (the values that round to the reported one, 21.25 to 21.35 for a reported 21.3), in whichever direction lowers the bound, with the reported value taken at the top of its own interval, and with the dysthymic subject ignored. The same calculation for all `r nrow(t3_floor)` BDI and HRSD values in Table 3 gives lower bounds from `r fmt_n(min(t3_floor$floor), 2)` to `r fmt_n(max(t3_floor$floor), 2)`, and every reported value, from `r fmt_n(min(t3_floor$parenthetical))` to `r fmt_n(max(t3_floor$parenthetical))`, is below its bound. None of these values can be SDs. Read as SEs, the implied SDs, from `r fmt_n(min(t3_floor$implied_sd))` to `r fmt_n(max(t3_floor$implied_sd))`, are all above their bounds.
+
+```{r}
+#| label: code-subgroups
+#| eval: false
+# BDI and HRSD: whole-group mean and value in parentheses (Table 3), with the means
+# of the minor and major depression subgroups (Table 4)
+whole <- read.csv(strip.white = TRUE, text = "
+outcome, group, time, mean, value, n, m_minor, m_major
+BDI, Exercise, Pre, 21.3, 1.8, 17, 16.7, 24.6
+BDI, Exercise, Post, 9.8, 2.4, 17, 3.7, 14.9
+BDI, Control, Pre, 18.4, 1.7, 15, 15.6, 21.5
+BDI, Control, Post, 13.8, 2.0, 15, 11.3, 16.3
+HRSD, Exercise, Pre, 12.3, 0.9, 17, 9.3, 14.8
+HRSD, Exercise, Post, 5.3, 1.3, 17, 2.7, 7.2
+HRSD, Control, Pre, 11.4, 1.0, 15, 10.6, 13.6
+HRSD, Control, Post, 8.9, 1.3, 15, 7.0, 13.5
+")
+n_minor <- c(Exercise = 7, Control = 10)[whole$group]
+n_major <- c(Exercise = 9, Control = 4)[whole$group]
+
+# The SD of the whole group can not be smaller than the spread of the subgroup means
+# around the whole-group mean requires. Each mean can move within its rounding
+# interval, in the direction that lowers the limit.
+smallest_sd <- function(m, n, m_sub, n_sub) {
+  min(sapply(m + c(-.05, 0, .05), function(centre) {
+    distance <- pmax(abs(m_sub - centre) - .05, 0)
+    sqrt(sum(n_sub * distance^2) / (n - 1))
+  }))
+}
+whole$smallest_sd <- mapply(function(m, n, a, b, na, nb) smallest_sd(m, n, c(a, b), c(na, nb)),
+                            whole$mean, whole$n, whole$m_minor, whole$m_major, n_minor, n_major)
+whole$possible_as_sd <- whole$value + .05 >= whole$smallest_sd
+whole$sd_if_se <- whole$value * sqrt(whole$n)
+print(whole, digits = 3)
+```
 
 
 ### Reported *p* values reproduce only as standard errors {#sec-sdse}
@@ -1005,8 +1185,135 @@ Every reported *p* value in these tables can be recalculated from the reported m
 For `r nrow(sdse_ref)` variables in Tables 1, 2, 3, 4, 6, and 7, no reading of the parenthetical values as SDs can return the reported *p* value, whereas every one of them reproduces with the values read as SEs. For medications per day in Table 1, the SD reading gives `r fmt_prange(c(sdse_row("Medications per day")$sd_lo, sdse_row("Medications per day")$sd_hi), ".36")` against a reported .36, and the SE reading gives `r fmt_prange(c(sdse_row("Medications per day")$se_lo, sdse_row("Medications per day")$se_hi), ".36")`. For HRSD in Table 3, the SD reading gives `r fmt_prange(c(sdse_hrsd$sd_lo, sdse_hrsd$sd_hi), ".008")` against a reported .008. For lifting self-efficacy in Table 6, it gives `r fmt_prange(c(sdse_lift$sd_lo, sdse_lift$sd_hi), ".59")` against a reported .59. For the other variables the test does not separate the two readings, either because the reported *p* value is very small or very large or because the range under the SD reading is wide enough to contain it. ADL in Table 7 reproduces only as SDs, because the control group's baseline parenthetical value of 0.1 is far smaller than the other three values in the row (0.8, 0.8, and 0.9). It is described but not counted.
 
 ```{r}
+#| label: code-p-values
+#| eval: false
+# Every row of Tables 1 to 7 with a testable p value: group sizes, then mean and value
+# in parentheses before (pre) and after (post), exercise then control. Tables 1 and 2
+# have one time point. The numbers are read as text to keep their number of decimals.
+rows <- read.csv(strip.white = TRUE, colClasses = "character", text = "
+table, variable, n1, n2, pre1, v_pre1, post1, v_post1, pre2, v_pre2, post2, v_post2, p
+1, Age (years), 17, 15, 70, 1.5, , , 72, 2.0, , , .34
+1, Education (years), 17, 15, 14.6, 0.8, , , 14.1, 0.7, , , .65
+1, Ethanol (g per day), 17, 15, 4.8, 1.4, , , 7.4, 4.7, , , .34
+1, Medications per day, 17, 15, 4.5, 0.6, , , 3.7, 0.6, , , .36
+1, Chronic diseases, 17, 15, 2.9, 0.3, , , 2.1, 0.3, , , .10
+1, Mini-Mental State Exam, 17, 15, 28.4, 0.3, , , 28.6, 0.4, , , .70
+1, Duration of symptoms (months), 17, 15, 24, 10, , , 36, 18, , , .45
+2, Visits to a health professional, 17, 15, 2.1, 0.4, , , 2.0, 0.5, , , .90
+2, Minor illness, 17, 15, 0.65, 0.2, , , 0.47, 0.2, , , .50
+2, Hospital days, 17, 15, 0.24, 0.2, , , 0.53, 0.4, , , .40
+2, Musculoskeletal pain, 17, 15, 5.4, 0.7, , , 5.6, 0.7, , , .80
+3, BDI total, 17, 15, 21.3, 1.8, 9.8, 2.4, 18.4, 1.7, 13.8, 2.0, .002
+3, BDI psychological, 17, 15, 13, 1.4, 6.3, 2.0, 11.9, 1, 8.5, 1.6, .07
+3, BDI somatic, 17, 15, 8.2, 0.6, 3.5, 0.7, 6.5, 0.4, 5.5, 0.8, <.0001
+3, HRSD, 17, 15, 12.3, 0.9, 5.3, 1.3, 11.4, 1.0, 8.9, 1.3, .008
+3, GDS, 17, 15, 16.9, 1.6, 8.6, 1.8, 13.9, 1.4, 12.0, 1.8, .0004
+3, DSM-IV symptoms, 17, 15, 5.2, 0.4, 2.0, 0.4, 4.6, 0.4, 3.3, 0.6, .0003
+4, Minor depression: BDI, 7, 10, 16.7, 1.7, 3.7, 1.3, 15.6, 1.0, 11.3, 1.9, .001
+4, Minor depression: HRSD, 7, 10, 9.3, 0.9, 2.7, 0.8, 10.6, 1.0, 7.0, 1.3, .19
+4, Major depression: BDI, 9, 4, 24.6, 2.6, 14.9, 3.8, 21.5, 3.8, 16.3, 4.7, .34
+4, Major depression: HRSD, 9, 4, 14.8, 0.8, 7.2, 2.2, 13.6, 2.9, 13.5, 2.5, .04
+5, Physical functioning, 17, 15, 65.9, 23.5, 82.6, 18.4, 64.3, 24.9, 70.3, 27.8, .22
+5, Role physical, 17, 15, 52.9, 34.0, 73.5, 42.8, 63.3, 44.2, 61.7, 44.2, .16
+5, Bodily pain, 17, 15, 56.8, 26.9, 74.2, 19.0, 72.3, 31.0, 58.5, 28.6, .001
+5, General health, 17, 15, 54.0, 17.5, 63.9, 26.5, 64.9, 24.8, 63.5, 23.9, .06
+5, Vitality, 17, 15, 37.6, 17.9, 61.7, 25.3, 45.3, 24, 48.7, 27.5, .002
+5, Social functioning, 17, 15, 51.5, 25.0, 82.4, 19.3, 69.2, 26.2, 70.8, 26.2, .008
+5, Role emotional, 17, 15, 43.1, 35, 76.5, 32.8, 60.0, 42.2, 62.2, 43.4, .02
+5, Mental health, 17, 15, 55.5, 20.3, 71.8, 26.5, 57.0, 18.7, 66.1, 22.6, .24
+6, Lifting, 17, 15, 46.1, 4.4, 51.9, 4.9, 57.8, 6.7, 60.9, 7.0, .59
+6, Climbing, 17, 15, 50.7, 5.7, 51.4, 5.0, 50.2, 6.3, 47.4, 5.8, .63
+6, Pushups, 17, 15, 19.8, 4.8, 25.1, 5.7, 15.3, 4.6, 16.6, 3.7, .48
+6, Jogging, 17, 15, 13.0, 4.3, 20.9, 6.8, 11.5, 2.8, 12.4, 2.7, .25
+6, Walking, 17, 15, 51.3, 6.6, 51.9, 7.8, 63.9, 7.3, 51.4, 6.0, .14
+6, Philadelphia Geriatric Morale Scale, 17, 15, 5.8, 0.9, 9.9, 1.1, 6.9, 0.8, 8.3, 1.0, .03
+6, Agitation, 17, 15, 2.7, 0.4, 4.2, 0.5, 3.4, 0.5, 3.9, 0.5, .17
+6, Attitude toward aging, 17, 15, 0.7, 0.2, 2.1, 0.4, 0.9, 0.3, 1.1, 0.3, .04
+6, Loneliness, 17, 15, 2.4, 0.5, 3.6, 0.5, 2.6, 0.5, 3.3, 0.5, .30
+7, ADL, 17, 14, 6.3, 0.8, 6.1, 0.8, 6.2, 0.1, 6.1, 0.9, .36
+7, IADL, 17, 14, 23.4, 0.3, 23.4, 0.4, 23.9, 0.1, 23.9, 0.1, .80
+7, SIP total, 17, 14, 6.4, 1.8, 3.3, 1.5, 7.4, 2.7, 4.7, 1.8, .84
+7, Gait speed, 17, 14, 1.10, .06, 1.2, .06, 1.1, .06, 1.1, .06, .32
+7, 6-minute walk, 17, 14, 1455, 76, 1580, 94, 1500, 87, 1552, 122, .36
+7, Chair rise: single, 17, 14, 1.78, 0.3, 1.35, 0.1, 1.67, 0.2, 2.1, 0.5, .06
+7, Chair rise: 5 times, 17, 14, 18.4, 2.4, 16.2, 1.0, 17.2, 1.4, 19.4, 3.1, .10
+7, Strength, 17, 14, 2469, 165, 3241, 191, 2823, 349, 2756, 334, <.0001
+")
+
+# Lowest and highest value that rounds to x
+bounds <- function(x) {
+  decimals <- if (grepl(".", x, fixed = TRUE)) nchar(sub(".*[.]", "", x)) else 0
+  as.numeric(x) + c(-.5, .5) * 10^-decimals
+}
+# Smallest and largest absolute difference between two intervals
+gap <- function(a, b) c(max(0, a[1] - b[2], b[1] - a[2]), max(a[2] - b[1], b[2] - a[1]))
+p_two_sided <- function(diff, se, df) if (se > 0) 2 * pt(-diff / se, df) else 0
+
+# Tables 1 and 2: range of p from Student's and Welch's t tests over the rounding
+# intervals. k turns the values in parentheses into SDs (1 if they are SDs already).
+unpaired <- function(r, n, k) {
+  d <- gap(bounds(r$pre1), bounds(r$pre2))
+  p <- c()
+  for (s1 in bounds(r$v_pre1) * k[1]) for (s2 in bounds(r$v_pre2) * k[2]) {
+    v <- c(s1, s2)^2 / n
+    student <- sqrt(sum((n - 1) * c(s1, s2)^2) / (sum(n) - 2) * sum(1 / n))
+    welch_df <- sum(v)^2 / sum(v^2 / (n - 1))
+    p <- c(p, sapply(d, p_two_sided, se = student, df = sum(n) - 2),
+           sapply(d, p_two_sided, se = sqrt(sum(v)), df = welch_df))
+  }
+  range(p)
+}
+
+# Tables 3 to 7: the Group x Time p value is the t test on change scores. The SD of a
+# change lies between |a - b| (pre-post correlation of 1) and a + b (correlation of -1).
+interaction_p <- function(r, n, k) {
+  change1 <- bounds(r$post1) - rev(bounds(r$pre1))
+  change2 <- bounds(r$post2) - rev(bounds(r$pre2))
+  d <- gap(change1, change2)
+  sd_change <- function(a, b) c(gap(a, b)[1], a[2] + b[2])
+  s1 <- sd_change(bounds(r$v_pre1) * k[1], bounds(r$v_post1) * k[1])
+  s2 <- sd_change(bounds(r$v_pre2) * k[2], bounds(r$v_post2) * k[2])
+  se <- sqrt(((n[1] - 1) * s1^2 + (n[2] - 1) * s2^2) / (sum(n) - 2) * sum(1 / n))
+  c(p_two_sided(d[2], se[1], sum(n) - 2), p_two_sided(d[1], se[2], sum(n) - 2))
+}
+
+# Range of p for each row, rounded outward to the precision of the reported value
+p_range <- function(i, read_as_se) {
+  r <- rows[i, ]
+  n <- as.numeric(c(r$n1, r$n2))
+  k <- if (read_as_se) sqrt(n) else c(1, 1)
+  p <- if (r$post1 == "") unpaired(r, n, k) else interaction_p(r, n, k)
+  f <- 10^nchar(sub(".*[.]", "", r$p))
+  c(floor(p[1] * f + 1e-9), ceiling(p[2] * f - 1e-9)) / f
+}
+sd_range <- t(sapply(seq_len(nrow(rows)), p_range, read_as_se = FALSE))
+se_range <- t(sapply(seq_len(nrow(rows)), p_range, read_as_se = TRUE))
+
+# Is the reported p value inside the range?
+less <- grepl("<", rows$p)
+p_reported <- as.numeric(sub("<", "", rows$p))
+inside <- function(rng) rng[, 1] <= p_reported + 1e-12 & (less | p_reported <= rng[, 2] + 1e-12)
+result <- data.frame(rows[c("table", "variable", "p")],
+                     sd_low = sd_range[, 1], sd_high = sd_range[, 2],
+                     se_low = se_range[, 1], se_high = se_range[, 2],
+                     possible_as_sd = inside(sd_range), possible_as_se = inside(se_range))
+print(result)
+
+# Rows whose SD label the reported p value rules out (Table 5 is the check on the
+# method, because the Methods say its values are SDs), and the values they contain
+mislabeled <- !result$possible_as_sd & result$possible_as_se & result$table != "5"
+values_per_row <- ifelse(rows$post1 == "", 2, 4)
+print(c(rows = sum(mislabeled), values = sum(values_per_row[mislabeled])))
+
+# Rows that neither reading reproduces
+neither <- !result$possible_as_sd & !result$possible_as_se
+print(result[neither, ])
+```
+
+```{r}
 #| label: tbl-sdse-a
 #| tbl-cap: "Reported p-values in Tables 1 through 4 against the p-values each reading of the parenthetical values can produce."
+#| echo: false
 
 sdse_tables <- c("Table 1" = "Table 1, baseline characteristics",
                  "Table 2" = "Table 2, adverse events", "Table 3" = "Table 3, depression outcomes",
@@ -1052,6 +1359,7 @@ sdse_tt(c("Table 1", "Table 2", "Table 3", "Table 4"))
 ```{r}
 #| label: tbl-sdse-b
 #| tbl-cap: "Reported p-values in Tables 5 through 7 against the p-values each reading of the parenthetical values can produce. Table 5 is the control, the one table whose values the Methods identify as standard deviations."
+#| echo: false
 
 sdse_tt(c("Table 5", "Table 6", "Table 7"))
 ```
@@ -1079,8 +1387,81 @@ The mislabel matters most where a baseline comparison matters. For bodily pain, 
 The same column appears in the depression outcomes in Table 3 (see @fig-table-3-baseline). We recalculated the baseline *t* test for each of its six measures, treating the values in parentheses as SEs (see @sec-se-sd and @tbl-baseline). None of the six reported *p* values can be reproduced under either reading of the parentheticals. One of these discrepancies changes the article's account of the trial. On the somatic subscale of the BDI, the exercise group started at 8.2 and the control group at 6.5, with SEs of 0.6 and 0.4. The baseline *t* test returns a *p* value of `r fmt_p(somatic$baseline_se, 3)` (`r fmt_p(somatic$baseline_se_welch, 3)` with Welch's test), against `r fmt_p(somatic$reported)` in Table 3. The Results state that "there were no significant differences at baseline in any variables measured." The somatic subscale is also the outcome with the strongest reported interaction ($p < .0001$), on which the group with the higher baseline score improved the most. A group that starts with more symptoms has more room to improve, so a baseline difference on this subscale bears on the strongest result in the article.
 
 ```{r}
+#| label: code-baseline-column
+#| eval: false
+# Baseline means and values in parentheses, exercise (n = 17) then control (n = 15),
+# with the "Baseline p-value" that Tables 5 and 3 report
+baseline <- read.csv(strip.white = TRUE, text = "
+table, variable, m1, v1, m2, v2, reported
+5, Physical functioning, 65.9, 23.5, 64.3, 24.9, .34
+5, Role physical, 52.9, 34.0, 63.3, 44.2, .95
+5, Bodily pain, 56.8, 26.9, 72.3, 31.0, .98
+5, General health, 54.0, 17.5, 64.9, 24.8, .49
+5, Vitality, 37.6, 17.9, 45.3, 24.0, .73
+5, Social functioning, 51.5, 25.0, 69.2, 26.2, .66
+5, Role emotional, 43.1, 35.0, 60.0, 42.2, .91
+5, Mental health, 55.5, 20.3, 57.0, 18.7, .80
+3, BDI total, 21.3, 1.8, 18.4, 1.7, .84
+3, BDI psychological, 13.0, 1.4, 11.9, 1.0, .80
+3, BDI somatic, 8.2, 0.6, 6.5, 0.4, .98
+3, HRSD, 12.3, 0.9, 11.4, 1.0, .30
+3, GDS, 16.9, 1.6, 13.9, 1.4, .90
+3, DSM-IV symptoms, 5.2, 0.4, 4.6, 0.4, .63
+")
+n1 <- 17
+n2 <- 15
+
+student <- function(m1, s1, m2, s2) {
+  sp <- sqrt(((n1 - 1) * s1^2 + (n2 - 1) * s2^2) / (n1 + n2 - 2))
+  2 * pt(-abs(m1 - m2) / (sp * sqrt(1 / n1 + 1 / n2)), n1 + n2 - 2)
+}
+welch <- function(m1, s1, m2, s2) {
+  a <- s1^2 / n1
+  b <- s2^2 / n2
+  2 * pt(-abs(m1 - m2) / sqrt(a + b), (a + b)^2 / (a^2 / (n1 - 1) + b^2 / (n2 - 1)))
+}
+
+# Rounding: half a unit for whole numbers of 10 or more, half of a tenth otherwise
+half <- function(x) ifelse(x == round(x) & x >= 10, .5, .05)
+
+# Lowest and highest p value over the rounding intervals of the four numbers, rounded
+# outward to two decimals
+p_range <- function(test, d, read_as_se) {
+  k <- if (read_as_se) sqrt(c(n1, n2)) else c(1, 1)
+  corners <- expand.grid(a = c(-1, 1), b = c(-1, 1), c = c(-1, 1), d = c(-1, 1))
+  p <- with(d, test(m1 + corners$a * half(m1), (v1 + corners$b * half(v1)) * k[1],
+                    m2 + corners$c * half(m2), (v2 + corners$d * half(v2)) * k[2]))
+  c(floor(min(p) * 100), ceiling(max(p) * 100)) / 100
+}
+check <- function(read_as_se) {
+  s <- t(sapply(seq_len(nrow(baseline)), function(i) p_range(student, baseline[i, ], read_as_se[i])))
+  w <- t(sapply(seq_len(nrow(baseline)), function(i) p_range(welch, baseline[i, ], read_as_se[i])))
+  p <- baseline$reported
+  data.frame(student_low = s[, 1], student_high = s[, 2], welch_low = w[, 1], welch_high = w[, 2],
+             reproduces = (p >= s[, 1] & p <= s[, 2]) | (p >= w[, 1] & p <= w[, 2]))
+}
+
+# Table 5 values are SDs (Methods) and Table 3 values are SEs
+correct_reading <- check(baseline$table == 3)
+print(cbind(baseline[c("table", "variable", "reported")], correct_reading))
+print(tapply(!correct_reading$reproduces, baseline$table, sum))      # values not reproduced
+
+# The opposite reading reproduces none of them
+opposite_reading <- check(baseline$table == 5)
+print(sum(opposite_reading$reproduces))
+
+# p values without the rounding intervals
+k1 <- ifelse(baseline$table == 3, sqrt(n1), 1)
+k2 <- ifelse(baseline$table == 3, sqrt(n2), 1)
+exact <- with(baseline, data.frame(variable, student = student(m1, v1 * k1, m2, v2 * k2),
+                                   welch = welch(m1, v1 * k1, m2, v2 * k2), reported))
+print(exact, digits = 2)
+```
+
+```{r}
 #| label: tbl-baseline
 #| tbl-cap: "The Baseline p-value column of Tables 5 and 3 against a test of the baseline scores. Table 5 is read as the Methods describe it (standard deviations), Table 3 as standard errors."
+#| echo: false
 
 base_display <- base_cmp |>
   transmute(Variable = variable, Exercise = ex, Control = ct, Reported = rep,
@@ -1115,13 +1496,84 @@ Three of the unpaired comparisons in @tbl-sdse-a reproduce under neither reading
 
 Table 1 of @singh1997 contains a *p* value for each of 10 categorical baseline characteristics (see @fig-table-1-categorical). The article states that *p* values for categorical data come from either a chi-square test or Fisher's exact test, without saying which variable uses which. The Results identify the test through three comparisons of proportions reported with their *p* values: response to treatment in 10/17 exercisers vs 4/15 controls ($p = .067$), remission of minor depression in 6/7 vs 4/10 ($p = .06$), and remission of major depression in 8/9 vs 2/4 ($p = .12$). Pearson's chi-square test without a continuity correction reproduces all three (`r fmt_p(text_tests$chisq[1], 3)`, `r fmt_p(text_tests$chisq[2], 3)`, and `r fmt_p(text_tests$chisq[3], 3)`, respectively). Fisher's exact test reproduces none of them (`r fmt_p(text_tests$fisher[1], 3)`, `r fmt_p(text_tests$fisher[2], 3)`, and `r fmt_p(text_tests$fisher[3], 3)`, respectively). The authors therefore used an uncorrected chi-square test, even for tables with expected cell counts well below five, where the chi-square approximation is unreliable and Fisher's exact test is the usual choice.
 
+```{r}
+#| label: code-which-test
+#| eval: false
+# Three comparisons in the Results, as responders and non-responders per group
+comparisons <- list(
+  "Response to treatment"     = cbind(exercise = c(10, 7), control = c(4, 11)),
+  "Minor depression remitted" = cbind(exercise = c(6, 1),  control = c(4, 6)),
+  "Major depression remitted" = cbind(exercise = c(8, 1),  control = c(2, 2))
+)
+reported <- c(.067, .06, .12)
+
+# Which test did the authors use?
+chisq  <- sapply(comparisons, function(x) suppressWarnings(chisq.test(x, correct = FALSE)$p.value))
+fisher <- sapply(comparisons, function(x) fisher.test(x)$p.value)
+digits <- c(3, 2, 2)
+print(data.frame(reported, chisq = round(chisq, 3), fisher = round(fisher, 3),
+                 chisq_reproduces  = round(chisq, digits) == reported,
+                 fisher_reproduces = round(fisher, digits) == reported))
+```
+
 ![Table 1 of @singh1997. Pink marks the five categorical *p* values that neither the chi-square test nor Fisher's exact test reproduces from the reported counts.](images/singh_table_1_categorical_annotated.png){#fig-table-1-categorical width="62%"}
 
 We recalculated this test, and Fisher's exact test, from the contingency table cells reported in Table 1 (see @tbl-t1-categorical). Four of the 10 *p* values reproduce under the uncorrected chi-square test, those for annual income, previous treatment by a psychiatrist, previous antidepressant drugs, and previous hospitalization. Neither test reproduces the other six. For gender (5 men and 12 women vs 7 men and 8 women), the two tests return `r fmt_p(cat_tests$chisq[1])` and `r fmt_p(cat_tests$fisher[1])` against a reported *p* value of `r fmt_p(cat_tests$reported[1])`. For residence (13 house and 4 apartment vs 12 and 3), they return `r fmt_p(cat_tests$chisq[4])` and `r fmt_p(cat_tests$fisher[4])` against a reported `r fmt_p(cat_tests$reported[4])`. Two variants of the chi-square test, the Yates continuity correction and the likelihood ratio test, do not change this. None of the six 2 by 2 tables returns its reported value under the Yates corrected chi-square test. The likelihood ratio test agrees with the uncorrected chi-square test to the reported precision. Before counting a *p* value as irreproducible, we also tried every way of collapsing the categories of each variable into fewer groups, under all four tests. This collapsing reproduces one variable, employment. Collapsing full-time and part-time work into a single employed category and applying the Yates correction returns `r fmt_p(employment_collapsed$yates, 3)`, which rounds to the reported value. The article describes no such collapsing and uses a continuity correction nowhere else. No collapsing of the marital status or DSM-IV diagnosis categories reproduces the reported *p* values under any of the four tests.
 
 ```{r}
+#| label: code-categorical
+#| eval: false
+# Counts in Table 1 (rows are the categories, in the order of the article)
+counts <- list(
+  "Gender"               = cbind(exercise = c(5, 12),      control = c(7, 8)),
+  "Marital status"       = cbind(exercise = c(9, 3, 2, 2), control = c(7, 5, 2, 1)),
+  "Income"               = cbind(exercise = c(4, 7, 6),    control = c(3, 6, 6)),
+  "Residence"            = cbind(exercise = c(13, 4),      control = c(12, 3)),
+  "Employment"           = cbind(exercise = c(3, 4, 10),   control = c(0, 4, 11)),
+  "Smoking"              = cbind(exercise = c(13, 4),      control = c(11, 4)),
+  "DSM-IV diagnosis"     = cbind(exercise = c(7, 7, 2, 1), control = c(10, 2, 2, 1)),
+  "Psychiatrist"         = cbind(exercise = c(8, 9),       control = c(4, 11)),
+  "Antidepressant drugs" = cbind(exercise = c(8, 9),       control = c(5, 10)),
+  "Hospitalization"      = cbind(exercise = c(2, 15),      control = c(1, 14))
+)
+reported <- c(.71, .76, .95, .63, .63, .78, .40, .23, .43, .62)
+
+# Chi-squared, Yates corrected chi-squared (2 by 2 only), likelihood ratio, and Fisher
+four_tests <- function(tab) {
+  expected <- outer(rowSums(tab), colSums(tab)) / sum(tab)
+  g <- 2 * sum(ifelse(tab > 0, tab * log(tab / expected), 0))
+  c(chisq  = suppressWarnings(chisq.test(tab, correct = FALSE)$p.value),
+    yates  = if (nrow(tab) == 2) suppressWarnings(chisq.test(tab, correct = TRUE)$p.value) else NA,
+    g      = pchisq(g, nrow(tab) - 1, lower.tail = FALSE),
+    fisher = fisher.test(tab)$p.value)
+}
+agrees <- function(p, reported) any(abs(round(p, 2) - reported) < .01 + 1e-9, na.rm = TRUE)
+
+p_values <- t(sapply(counts, four_tests))
+reproduces <- mapply(function(i) agrees(p_values[i, ], reported[i]), seq_along(reported))
+
+# Benefit of the doubt: merge the categories in every possible way and test again.
+# A merging gives each category the number of the group it is placed in.
+merged <- function(tab) {
+  k <- nrow(tab)
+  ways <- as.matrix(expand.grid(rep(list(seq_len(k)), k)))
+  ways <- ways[apply(ways, 1, function(w) length(unique(w)) > 1), , drop = FALSE]
+  lapply(seq_len(nrow(ways)), function(i) rowsum(tab, ways[i, ]))
+}
+any_merging <- mapply(function(tab, p) any(sapply(merged(tab), function(m) agrees(four_tests(m), p))),
+                      counts, reported)
+print(data.frame(reported, round(p_values, 3), reproduces, any_merging))
+print(c(not_reproduced = sum(!reproduces), not_reproduced_by_any_merging = sum(!any_merging)))
+
+# Employment: full-time and part-time work merged, with the Yates correction
+employed <- four_tests(cbind(c(7, 10), c(4, 11)))[["yates"]]
+print(employed)
+```
+
+```{r}
 #| label: tbl-t1-categorical
 #| tbl-cap: "Baseline p-values for the categorical characteristics in Table 1, reproduced from the reported counts."
+#| echo: false
 
 # Level columns for a contingency table: Roman numerals under each group,
 # made unique across groups by trailing spaces (invisible in HTML and LaTeX).
@@ -1185,16 +1637,80 @@ The irreproducible categorical *p* values do not affect the conclusions of the s
 
 The Results report the mean training intensity of the exercise group as "78% (*SD* = 24) of the 1RM (range 45–87%)". Excluding the one subject who had less than 50% compliance, they report "80% (*SD* = 10) of the 1RM (range 70–87%)". Both values are labeled SD in the text (the 1RM is the one-repetition maximum, the heaviest weight a subject can lift once, so intensity is the training load as a percentage of it). A set of $n$ values that lies within a range of width $w$ has an SD of at most $\tfrac{w}{2}\sqrt{n/(n-1)}$, reached when half of the values sit at each end. For the `r intensity$n[1]` exercisers between 45% and 87%, the SD can be at most `r fmt_n(intensity$sd_max[1])`, even with each end of the range rounded outward by half a point. For the `r intensity$n[2]` exercisers between 70% and 87%, it can be at most `r fmt_n(intensity$sd_max[2])`. Neither reported SD is possible. Read as SEs, the implied SDs of `r fmt_n(24 * sqrt(17), 0)` and `r fmt_n(10 * sqrt(16), 0)` are larger still. No reading of these values is possible, so they are two instances of 2-@riv-2.2. The Discussion repeats the first value ("mean 78, *SD* = 24"), which is described but not counted.
 
+```{r}
+#| label: code-intensity
+#| eval: false
+# Training intensity in the Results, as a percentage of the one-repetition maximum
+intensity <- data.frame(
+  subjects = c("All exercisers", "Excluding one subject"),
+  n = c(17, 16), sd = c(24, 10), lowest = c(45, 70), highest = c(87, 87)
+)
+# Largest SD that n values inside the range can have: half of them at each end.
+# Each end is rounded outward by half a point.
+width <- intensity$highest - intensity$lowest + 1
+intensity$largest_sd <- width / 2 * sqrt(intensity$n / (intensity$n - 1))
+
+# Is the reported value possible as an SD, or as a standard error?
+intensity$possible_as_sd <- intensity$sd - .5 <= intensity$largest_sd
+intensity$sd_if_se <- intensity$sd * sqrt(intensity$n)
+intensity$possible_as_se <- (intensity$sd - .5) * sqrt(intensity$n) <= intensity$largest_sd
+print(intensity, digits = 3)
+```
+
 
 ### GRIM failure in a subgroup mean {#sec-grim}
 
 The *granularity-related inconsistency of means* test [GRIM, @grim] checks whether a reported mean can arise from integer scores, given the sample size. The BDI and HRSD are sums of integer item scores, so a group mean must be an integer divided by the group size. A mean reported to one decimal place can only fail the test when the group has fewer than 10 subjects. Of the `r nrow(grim_table)` such means in Table 4, one fails. The baseline HRSD mean of 13.6 for the four control subjects with major depression would require an integer total between `r 4 * (13.6 - 0.05)` and `r 4 * (13.6 + 0.05)`. No integer lies in that range (see @fig-table-4-grim). The nearest achievable means are 13.5 and 13.75. The other `r nrow(grim_table) - 1` means are consistent.
+
+```{r}
+#| label: code-grim
+#| eval: false
+# Means in Table 4 of the three subgroups with fewer than 10 subjects
+means <- read.csv(strip.white = TRUE, text = "
+subgroup, group, n, outcome, time, mean
+Minor depression, Exercise, 7, BDI, Pre, 16.7
+Minor depression, Exercise, 7, BDI, Post, 3.7
+Minor depression, Exercise, 7, HRSD, Pre, 9.3
+Minor depression, Exercise, 7, HRSD, Post, 2.7
+Major depression, Exercise, 9, BDI, Pre, 24.6
+Major depression, Exercise, 9, BDI, Post, 14.9
+Major depression, Exercise, 9, HRSD, Pre, 14.8
+Major depression, Exercise, 9, HRSD, Post, 7.2
+Major depression, Control, 4, BDI, Pre, 21.5
+Major depression, Control, 4, BDI, Post, 16.3
+Major depression, Control, 4, HRSD, Pre, 13.6
+Major depression, Control, 4, HRSD, Post, 13.5
+")
+# GRIM test: the scores are whole numbers, so their total is one too. Is there a whole
+# number between the lowest and highest total that the rounded mean allows?
+means$total_low  <- means$n * (means$mean - .05)
+means$total_high <- means$n * (means$mean + .05)
+means$consistent <- floor(means$total_high + 1e-9) >= ceiling(means$total_low - 1e-9)
+print(means)
+print(means[!means$consistent, ])
+```
 
 ![Table 4 of @singh1997. Pink marks the baseline HRSD mean of the four control subjects with major depression, which no set of four integer scores can produce.](images/singh_table_4_grim_annotated.png){#fig-table-4-grim}
 
 Rounding, the scale, and the sample size do not explain the failure. The notes to Table 4 give the subgroup size as 4, which matches the DSM-IV diagnosis counts in Table 1 (2 mild and 2 moderate major depression). The HRSD is scored in whole points. The test already allows for rounding. The Results state that the improvement in HRSD scores in this subgroup was twice that of controls, a comparison that depends on the impossible mean. This is one instance of 1-@riv-2.2.
 
 The other values in the article that can be checked are consistent. The three correlations reported in the Results for the exercise group ($r =$ `r fmt_es(text_cors$r[1], 3)`, `r fmt_es(text_cors$r[2], 3)`, and `r fmt_n(text_cors$r[3], 3)` with $n = 17$) give *p* values of `r fmt_p(text_cors$p[1], 4)`, `r fmt_p(text_cors$p[2], 3)`, and `r fmt_p(text_cors$p[3], 2)`, against reported values of `r fmt_p(text_cors$reported[1], 4)`, `r fmt_p(text_cors$reported[2], 3)`, and `r fmt_p(text_cors$reported[3], 2)`. The diagnostic subgroup sizes sum to the group sizes once the dysthymic subject in each group is included. The available evidence points to problems in how the statistics are labeled and reported. It gives no reason to doubt that the trial took place.
+
+```{r}
+#| label: code-correlations
+#| eval: false
+# Correlations in the Results for the 17 exercisers, with the reported p values
+correlations <- data.frame(
+  between  = c("Training intensity and BDI change", "Compliance and BDI change",
+               "Baseline BDI and BDI change"),
+  r        = c(-.786, -.589, .500),
+  reported = c(.0002, .013, .04)
+)
+n <- 17
+t_stat <- with(correlations, abs(r) * sqrt(n - 2) / sqrt(1 - r^2))
+correlations$recomputed <- 2 * pt(-t_stat, df = n - 2)
+print(correlations, digits = 2)
+```
 
 
 ## Conclusion {#sec-conclusion}
@@ -1217,6 +1733,91 @@ Whatever the journal decides, meta-analysts and guideline developers who have in
 ```{=latex}
 % keep the RIV summary table on one page
 \needspace{12\baselineskip}
+```
+
+```{r}
+#| label: code-checks
+#| include: false
+# Each code block shown to readers runs on its own (no helper files, no earlier
+# block, base R plus ggplot2 for the figure). Here every block runs once more, away
+# from the objects of this report, and the render stops if its results differ from the
+# ones used in the text and the tables above.
+run_block <- function(label) {
+  env <- new.env(parent = parent.env(globalenv()))
+  utils::capture.output(eval(parse(text = knitr::knit_code$get(label)), env))
+  env
+}
+same <- function(a, b, tol = 1e-8) isTRUE(all.equal(unname(a), unname(b), tolerance = tol, check.attributes = FALSE))
+
+b <- run_block("code-effects")
+stopifnot(same(-b$limit_post, bound_post), same(-b$limit_baseline, bound_change),
+          same(-b$limit_change_sd, bound_change_sd),
+          same(-b$as_se$hedges_g, bounds$post_g), same(-b$as_sd$hedges_g, bounds$wrong_g),
+          same(b$assigned[ma$study], ma$effect), length(b$assigned) == ma_n,
+          same(b$defensible[match(ma$study, names(b$assigned))], ma$defensible),
+          sum(b$assigned < b$limit_change_sd) == ma_beyond_change_sd,
+          same(round(b$noetel$difference[c(1, 4)], 2), c(-3.52, -5.03)),
+          same(round(b$as_se$change_by_baseline_sd[5], 2), -1.03),        # Gordon 2018
+          abs(b$as_sd$cohen_d[4] + 2.77) < .005)                          # Silveira 2013
+# The Dai 2024 value of -1.28 is the change-score SMD for the BDI without the correction
+stopifnot(same(round(b$as_se$change_by_change_sd[1] / (1 - 3 / (4 * 32 - 9)), 2), -1.28))
+stopifnot(same(ma_plot$smd, ma$effect), identical(as.character(ma_plot$study), ma$study),
+          same(ma_plot$status == "defensible", ma$defensible),
+          same(-limit_post_plot, bound_post), same(-limit_change_plot, bound_change))
+
+b <- run_block("code-age-range")
+stopifnot(same(b$age$widest_if_sd, age_range$max_if_sd), same(b$age$range, age_range$span),
+          same(b$age$sd_if_se, age_range$sd_if_se), !any(b$age$possible_as_sd))
+
+b <- run_block("code-subgroups")
+key <- function(outcome, group, time) paste(sub(" total", "", outcome), group, time)
+m <- match(key(t3_floor$outcome, t3_floor$group, t3_floor$time), key(b$whole$outcome, b$whole$group, b$whole$time))
+stopifnot(!anyNA(m), same(b$whole$mean[m], t3_floor$mean), same(b$whole$value[m], t3_floor$parenthetical),
+          same(b$whole$smallest_sd[m], t3_floor$floor), same(b$whole$sd_if_se[m], t3_floor$implied_sd),
+          !any(b$whole$possible_as_sd))
+
+b <- run_block("code-p-values")
+published <- rbind(t(mapply(function(a, z, r) p_bounds(c(a, z), r), sdse$sd_lo, sdse$sd_hi, sdse$reported)),
+                   t(mapply(function(a, z, r) p_bounds(c(a, z), r), sdse$se_lo, sdse$se_hi, sdse$reported)))
+stopifnot(nrow(b$result) == nrow(sdse), identical(b$rows$p, sdse$reported),
+          same(rbind(b$sd_range, b$se_range), published),
+          identical(b$result$possible_as_sd, sdse$sd_ok), identical(b$result$possible_as_se, sdse$se_ok),
+          sum(b$mislabeled) == nrow(sdse_ref), sum(b$values_per_row[b$mislabeled]) == sdse_ref_values,
+          sum(b$neither) == nrow(sdse_neither))
+
+b <- run_block("code-baseline-column")
+published <- t(mapply(function(s, w, r) c(p_bounds(s, r), p_bounds(w, r)), base_cmp$student, base_cmp$welch, base_cmp$rep))
+stopifnot(same(b$baseline$reported, base_cmp$reported),
+          same(as.matrix(b$correct_reading[1:4]), published),
+          identical(b$correct_reading$reproduces, unname(base_cmp$reproduces)),
+          !any(b$opposite_reading$reproduces),
+          same(b$exact$student[1:8], t5_tests$baseline_pooled),
+          same(b$exact$student[11], somatic$baseline_se), same(b$exact$welch[11], somatic$baseline_se_welch))
+
+b <- run_block("code-which-test")
+stopifnot(same(b$chisq, text_tests$chisq), same(b$fisher, text_tests$fisher), same(b$reported, text_tests$reported),
+          all(round(b$chisq, b$digits) == b$reported), !any(round(b$fisher, b$digits) == b$reported))
+
+b <- run_block("code-categorical")
+stopifnot(identical(names(b$counts), cat_tests$variable), same(b$reported, cat_tests$reported),
+          same(b$p_values[, "chisq"], cat_tests$chisq), same(b$p_values[, "yates"], cat_tests$yates),
+          same(b$p_values[, "g"], cat_tests$g), same(b$p_values[, "fisher"], cat_tests$fisher),
+          same(b$reproduces, cat_tests$reproduces), same(b$any_merging, cat_tests$any_merging),
+          same(b$employed, employment_collapsed$yates))
+
+b <- run_block("code-intensity")
+stopifnot(same(b$intensity$largest_sd, intensity$sd_max), same(b$intensity$possible_as_sd, intensity$possible_sd),
+          same(b$intensity$possible_as_se, intensity$possible_se))
+
+b <- run_block("code-grim")
+key <- function(d, s, o, tm, g) paste(d[[s]], d[[o]], d[[tm]], d[[g]])
+m <- match(key(grim_table, "Subgroup", "Outcome", "Time", "Group"), key(b$means, "subgroup", "outcome", "time", "group"))
+stopifnot(!anyNA(m), nrow(b$means) == nrow(grim_table), same(b$means$mean[m], as.numeric(grim_table$Mean)),
+          same(b$means$n[m], grim_table$n), identical(b$means$consistent[m], grim_table$Consistent == "Yes"))
+
+b <- run_block("code-correlations")
+stopifnot(same(b$correlations$r, text_cors$r), same(b$correlations$recomputed, text_cors$p),
+          same(b$correlations$reported, text_cors$reported))
 ```
 
 ```{r}
