@@ -10,8 +10,8 @@ date: "2026-12-29"
 date-modified: "2026-12-29"
 
 # Written by a LIVE `zenodo.py deposit`; leave empty until then.
-doi: ""
-concept-doi: ""
+doi: "10.5281/zenodo.25821891"
+concept-doi: "10.5281/zenodo.25821890"
 
 # Paper this report audits -> Zenodo related_identifiers relation "reviews".
 audited:
@@ -42,7 +42,7 @@ categories: ["Cervical Cancer", "Radiotherapy", "Survival", "Observational"]
 # violations, recommendation and citation: written by scripts/build_report_meta.py; do not edit.
 violations: {total: 24}
 recommendation: "correction"
-citation: {type: article-journal, title: "Audit of O'Donnell et al. (2018): A study of alternative external radiation therapies versus brachytherapy in cervical cancer using the National Cancer Database", container-title: "Audit Clinical Evidence", publisher: "Audit Clinical Evidence", number: "ACE2026003", url: "https://auditclinicalevidence.org/reports/ACE2026003/", pdf-url: "https://auditclinicalevidence.org/reports/ACE2026003/ACE2026003.pdf", abstract: "This report audits a study by O'Donnell et al. that used the National Cancer Database to compare survival after three radiation boost techniques in 15,905 women with invasive cervical cancer. The article concludes that patients who received stereotactic body radiotherapy (SBRT) had equal or comparable overall survival to patients who received brachytherapy, the standard treatment. The result behind this conclusion is a hazard ratio of 1.477 with a 95% confidence interval from 0.746 to 2.926, estimated from 25 SBRT patients and 70 brachytherapy patients. This interval includes a rate of death 25% lower than with brachytherapy and a rate almost three times as high. A nonsignificant difference with an interval this wide can not establish equal survival. The article also concludes that the two techniques deliver a comparable dose, yet it states that no brachytherapy dose could be calculated. Additionally, several reported statistics contradict each other. The matched SBRT group is reported to contain more patients with comorbidities than the full SBRT group it was drawn from. One confidence interval in the survival model would require at least 184 deaths in a group of 69 patients. According to OpenAlex, 42 works cite the study, of which 10 are reviews or meta-analyses. In total, this audit identifies 24 instances of Research Integrity Violations across six categories. Because neither conclusion on SBRT follows from the results and the tables contain errors that readers can not resolve without the data, we recommend a substantial correction. If the authors can not provide corrected analyses, we recommend retraction."}
+citation: {type: article-journal, title: "Audit of O'Donnell et al. (2018): A study of alternative external radiation therapies versus brachytherapy in cervical cancer using the National Cancer Database", container-title: "Audit Clinical Evidence", publisher: "Audit Clinical Evidence", number: "ACE2026003", url: "https://auditclinicalevidence.org/reports/ACE2026003/", pdf-url: "https://auditclinicalevidence.org/reports/ACE2026003/ACE2026003.pdf", doi: "10.5281/zenodo.25821891", abstract: "This report audits a study by O'Donnell et al. that used the National Cancer Database to compare survival after three radiation boost techniques in 15,905 women with invasive cervical cancer. The article concludes that patients who received stereotactic body radiotherapy (SBRT) had equal or comparable overall survival to patients who received brachytherapy, the standard treatment. The result behind this conclusion is a hazard ratio of 1.477 with a 95% confidence interval from 0.746 to 2.926, estimated from 25 SBRT patients and 70 brachytherapy patients. This interval includes a rate of death 25% lower than with brachytherapy and a rate almost three times as high. A nonsignificant difference with an interval this wide can not establish equal survival. The article also concludes that the two techniques deliver a comparable dose, yet it states that no brachytherapy dose could be calculated. Additionally, several reported statistics contradict each other. The matched SBRT group is reported to contain more patients with comorbidities than the full SBRT group it was drawn from. One confidence interval in the survival model would require at least 184 deaths in a group of 69 patients. According to OpenAlex, 42 works cite the study, of which 10 are reviews or meta-analyses. In total, this audit identifies 24 instances of Research Integrity Violations across six categories. Because neither conclusion on SBRT follows from the results and the tables contain errors that readers can not resolve without the data, we recommend a substantial correction. If the authors can not provide corrected analyses, we recommend retraction."}
 
 abstract: "This report audits a study by O'Donnell et al. [-@odonnell2018] that used the National Cancer Database to compare survival after three radiation boost techniques in 15,905 women with invasive cervical cancer. The article concludes that patients who received stereotactic body radiotherapy (SBRT) had equal or comparable overall survival to patients who received brachytherapy, the standard treatment. The result behind this conclusion is a hazard ratio of 1.477 with a 95% confidence interval from 0.746 to 2.926, estimated from 25 SBRT patients and 70 brachytherapy patients. This interval includes a rate of death 25% lower than with brachytherapy and a rate almost three times as high. A nonsignificant difference with an interval this wide can not establish equal survival. The article also concludes that the two techniques deliver a comparable dose, yet it states that no brachytherapy dose could be calculated. Additionally, several reported statistics contradict each other. The matched SBRT group is reported to contain more patients with comorbidities than the full SBRT group it was drawn from. One confidence interval in the survival model would require at least 184 deaths in a group of 69 patients. According to OpenAlex, 42 works cite the study, of which 10 are reviews or meta-analyses. In total, this audit identifies 24 instances of Research Integrity Violations across six categories. Because neither conclusion on SBRT follows from the results and the tables contain errors that readers can not resolve without the data, we recommend a substantial correction. If the authors can not provide corrected analyses, we recommend retraction."
 
@@ -79,101 +79,46 @@ source("reports/helpers/themes.R")
 source("reports/ACE2026003/helpers.R")
 
 library(dplyr)
-library(tibble)
 library(tinytable)
+
+options(ace.font = "Roboto")   # read by the figure code, which runs without it
 ```
 
 ```{r}
-#| label: odonnell-data
+#| label: odonnell-format
 #| include: false
 
-# Every number in the findings is computed here from values reported in the
-# article. Page numbers are journal pages. The stopifnot() lines stop the render
-# if the data and the prose drift apart.
-
-fmt <- function(x, d = 2) sub("^-", "\u2212", formatC(x, format = "f", digits = d))
+# How numbers are written in the text. Nothing is calculated here.
+# A missing value stops the render.
+fmt <- function(x, d = 2) { stopifnot(!anyNA(x)); sub("^-", "\u2212", formatC(x, format = "f", digits = d)) }
 pct <- function(x, d = 1) paste0(fmt(100 * x, d), "%")
+p3  <- function(x) sub("^0", "", formatC(x, format = "f", digits = 3))
+num <- function(x) format(x, big.mark = ",")
+```
 
-# --- Group sizes (abstract, p. 563; Table 1, p. 565; Figure 1, p. 564) ------
-n_all <- 15905
-n_sbrt <- 42; n_imrt <- 1468; n_brachy <- 14395; n_brachy_text <- 14394
-stopifnot(n_sbrt + n_imrt + n_brachy == n_all, n_sbrt + n_imrt + n_brachy_text == n_all - 1)
+```{r}
+#| label: odonnell-run
+#| ref.label: !expr c("code-dose", "code-comorbidity", "code-ivb", "code-chemo", "code-race", "code-ci", "code-lr", "code-stage", "code-matched-n", "code-typos", "code-observations", "code-equal", "code-followup", "code-text")
+#| include: false
+```
 
-# --- Standard error implied by a 95% CI on the log scale, and its midpoint ---
-se_ci  <- function(lo, hi) (log(hi) - log(lo)) / (2 * qnorm(.975))
-mid_ci <- function(lo, hi) sqrt(lo * hi)
-p_ci   <- function(est, lo, hi) 2 * pnorm(-abs(log(est)) / se_ci(lo, hi))
-# Range of p with the estimate and both limits free within their rounding intervals.
-p_ci_range <- function(est, lo, hi, h = .0005) {
-  g <- expand.grid(a = c(-h, h), b = c(-h, h), c = c(-h, h))
-  range(mapply(function(a, b, c) p_ci(est + a, lo + b, hi + c), g$a, g$b, g$c))
-}
+```{r}
+#| label: odonnell-checks
+#| include: false
 
-# --- Matched results (abstract, p. 563; Results, p. 571) --------------------
-hr <- tribble(
-  ~group,                   ~est,  ~lo,   ~hi,
-  "SBRT vs brachytherapy",  1.477, 0.746, 2.926,
-  "IMRT vs brachytherapy",  1.455, 1.300, 1.628
+# The code blocks shown to readers are the only place a finding is calculated.
+# Each one runs on its own (no helper files, no earlier block). They all run once
+# above so the text can use their results. These lines stop the render if the
+# results and the prose drift apart.
+stopifnot(
+  round(hr$p[c(1, 3)], 2) == c(.26, .61), sum(n_group) == 15905,
+  !comorbidity$possible, comorbidity$possible_if_exchanged,
+  at_risk_30[["brachytherapy"]] / n_brachy > .5, alive_after > left_before,
+  ivb_deaths == 184, ivb_deaths > n_ivb, ivb_deaths < n_iva, round(iva_deaths) == 13,
+  round(p_cci, 3) == .016, round(p_dur, 3) == .007, round(p_stage, 2) == .36,
+  t4_imrt == 1254, t4_brachy == 1249,
+  nrow(tables) == 114, nrow(inconsistent) == 6, lr < .056
 )
-hr$se <- se_ci(hr$lo, hr$hi)
-mde80 <- exp((qnorm(.975) + qnorm(.80)) * hr$se[1])   # smallest HR detectable with 80% power
-# Multivariable Cox model, all patients (Table 3, p. 571)
-hr_mv <- tribble(
-  ~group,                   ~est,  ~lo,   ~hi,
-  "SBRT vs brachytherapy",  1.142, 0.686, 1.901,
-  "IMRT vs brachytherapy",  1.531, 1.406, 1.666
-)
-stopifnot(hr_mv$est[2] < hr_mv$hi[1], round(p_ci(hr_mv$est[1], hr_mv$lo[1], hr_mv$hi[1]), 2) == .61)
-
-# --- Comorbidity: Table 1 (p. 565) and Table 4 (p. 572) ---------------------
-cci1 <- list(sbrt = c(31, 11, 0), imrt = c(1231, 181, 56))
-any1 <- vapply(cci1, function(x) sum(x[-1]), 0)       # any comorbidity, all patients
-any4 <- c(sbrt = 19, imrt = 1049)                      # "CDCC > 0", matched patients
-none4 <- c(sbrt = 6, imrt = 205)                       # "CDCC = 0", matched patients
-stopifnot(all(any4 > any1), all(none4 <= any1), any4["sbrt"] <= 31, any4["imrt"] <= 1231)
-
-# --- Follow-up (p. 567) and numbers at risk at 30 months (Figure 2A, p. 569) -
-fu <- c(brachy = 24.8, sbrt = 22.2, imrt = 37.0)
-risk0  <- c(brachy = 12924, imrt = 1254, sbrt = 30)
-risk30 <- c(brachy = 7516, imrt = 439, sbrt = 10)
-stopifnot(risk30["brachy"] / n_brachy > .5)
-
-# --- Stage IVB row, multivariable model (Table 3, p. 571) -------------------
-n_ivb <- 12 + 57 + 0; n_iva <- 134 + 343 + 1
-ivb <- c(est = 2.865, lo = 2.480, hi = 3.311)
-ivb_se <- se_ci(ivb["lo"], ivb["hi"])
-ivb_deaths <- ceiling(1 / se_ci(ivb["lo"] - .0005, ivb["hi"] + .0005)^2)  # smallest number of deaths after rounding
-ivb_floor <- 1 / sqrt(n_ivb)
-ivb_best <- ivb["est"] * exp(c(-1, 1) * qnorm(.975) * ivb_floor)
-stopifnot(ivb_deaths == 184, ivb_deaths > n_ivb, ivb_deaths < n_iva)
-
-# --- Chemotherapy: crude OR of no chemotherapy, IMRT vs brachytherapy (Table 1)
-or_nochemo <- (267 / (n_imrt - 267)) / (2047 / (n_brachy - 2047))
-
-# --- Race: crude OR for the single "Other" SBRT patient vs White (Table 1) --
-or_other <- (1 / 28) / (232 / 10915)
-se_other <- sqrt(1 + 1 / 28 + 1 / 232 + 1 / 10915)
-se_hisp  <- se_ci(.223, 12.674)
-
-# --- SBRT vs IMRT comparisons in the text (p. 567), chi-squared from Table 1 -
-chi_p <- function(a, b) suppressWarnings(chisq.test(cbind(a, b), correct = FALSE)$p.value)
-p_cci   <- chi_p(cci1$sbrt, cci1$imrt)
-stage_s <- c(7, 16, 18, 0, 1, 0, 0); stage_i <- c(273, 435, 526, 11, 134, 12, 77)
-p_stage <- chi_p(stage_s, stage_i)
-p_stage_known <- chi_p(stage_s[-7][stage_s[-7] + stage_i[-7] > 0], stage_i[-7][stage_s[-7] + stage_i[-7] > 0])
-p_dur <- chi_p(c(9, 31, 2), c(649, 794, 25))
-stopifnot(round(p_cci, 3) == .016, round(p_dur, 3) == .007, round(p_stage, 2) == .36)
-
-# --- Dose: EQD2 with alpha/beta = 10 (medians, Table 1) ---------------------
-eqd2 <- function(D, d) D * (d + 10) / 12
-dose_18 <- eqd2(45, 1.8) + eqd2(25, 5)
-dose_20 <- eqd2(45, 2.0) + eqd2(25, 5)
-bed_sbrt <- 45 * (1 + 1.8 / 10) + 25 * (1 + 5 / 10)
-
-# --- Matched IMRT column of Table 4 -----------------------------------------
-t4_imrt <- c(comorbidity = 205 + 1049, histology = 1048 + 206, nodes = 647 + 344 + 67 + 196)
-t4_brachy <- c(195 + 1054, 1050 + 199, 671 + 311 + 81 + 186)
-stopifnot(all(t4_imrt == 1254), all(t4_brachy == 1249))
 ```
 
 \clearpage
@@ -230,16 +175,20 @@ This audit identifies 24 instances of Research Integrity Violations across six c
 
 ## Conclusions that the results do not support {#sec-conclusions}
 
+::: {.content-visible when-format="html"}
+Each block under "Show code" runs on its own in [R](https://www.r-project.org/). The blocks contain every value they use, transcribed from the article. The code for @fig-hr also needs the ggplot2 package.
+:::
+
 Findings in this report are labeled using version 1.2 of the [ACE Research Integrity Violations taxonomy (ACE-RIV)](https://auditclinicalevidence.org/riv.html). Both findings in this section are recorded under RIV 2.8, Conclusions Unsupported by the Reported Results. This category applies when a stated conclusion can not be established by the article's own results, even if every reported value is correct.
 
 
 ### Equal survival after SBRT and brachytherapy {#sec-equal}
 
-The abstract concludes that patients who received an SBRT boost "had equal OS when compared with brachytherapy", where OS is overall survival. The body of the article repeats the claim in other words. The Discussion opens by stating that the study suggests patients with an SBRT boost "demonstrated comparable overall survival", and the Conclusions section describes SBRT as a possible alternative with comparable survival. The matched analysis behind this conclusion compares 25 SBRT patients with 70 brachytherapy patients. The HR is `r fmt(hr$est[1], 3)` with a 95% confidence interval from `r fmt(hr$lo[1], 3)` to `r fmt(hr$hi[1], 3)` (*p* = .263). The interval contains a rate of death `r round(100 * (1 - hr$lo[1]))`% lower than with brachytherapy, an equal rate, and a rate almost three times as high.
+The abstract concludes that patients who received an SBRT boost "had equal OS when compared with brachytherapy", where OS is overall survival. The body of the article repeats the claim in other words. The Discussion opens by stating that the study suggests patients with an SBRT boost "demonstrated comparable overall survival", and the Conclusions section describes SBRT as a possible alternative with comparable survival. The matched analysis behind this conclusion compares 25 SBRT patients with 70 brachytherapy patients. The HR is `r fmt(hr$est[1], 3)` with a 95% confidence interval from `r fmt(hr$lo[1], 3)` to `r fmt(hr$hi[1], 3)` (*p* = .263). The interval contains a rate of death `r round(-hr$lo_pct[1])`% lower than with brachytherapy, an equal rate, and a rate almost three times as high.
 
 A *p* value above .05 means that the data do not rule out equal survival. It does not mean that survival was equal, because a study with few patients often returns a nonsignificant result when the true difference is large. The *power* of a study is the probability that it returns a significant result when a difference of a given size exists. The matched analysis had 80% power only for an HR of about `r fmt(mde80, 1)` or more. Showing that two treatments have similar outcomes requires an *equivalence* or *noninferiority* test, in which the authors state in advance the largest difference that would be acceptable and show that the confidence interval excludes anything larger. The article reports no such margin and no such test.
 
-The article also reports a regression model that adjusts for patient characteristics without matching (Table 3). In that model, the HR for SBRT is `r fmt(hr_mv$est[1], 3)` (95% CI [`r fmt(hr_mv$lo[1], 3)`, `r fmt(hr_mv$hi[1], 3)`], *p* = .609), which is closer to 1 than the matched HR. The interval still contains a rate of death `r round(100 * (1 - hr_mv$lo[1]))`% lower than with brachytherapy and a rate `r round(100 * (hr_mv$hi[1] - 1))`% higher. It also contains `r fmt(hr_mv$est[2], 3)`, the HR for IMRT in the same model, which the article interprets as worse survival. The regression model therefore does not establish equal survival either.
+The article also reports a regression model that adjusts for patient characteristics without matching (Table 3). In that model, the HR for SBRT is `r fmt(hr$est[3], 3)` (95% CI [`r fmt(hr$lo[3], 3)`, `r fmt(hr$hi[3], 3)`], *p* = .609), which is closer to 1 than the matched HR. The interval still contains a rate of death `r round(-hr$lo_pct[3])`% lower than with brachytherapy and a rate `r round(hr$hi_pct[3])`% higher. It also contains `r fmt(hr$est[4], 3)`, the HR for IMRT in the same model, which the article interprets as worse survival. The regression model therefore does not establish equal survival either.
 
 The matched HR for IMRT is `r fmt(hr$est[2], 3)` (see @fig-hr), which is slightly closer to 1 than the HR for SBRT. The abstract describes survival after IMRT as worse and survival after SBRT as equal. The two matched estimates differ mainly in their precision. The *standard error*, which measures the imprecision of an estimate, is `r fmt(hr$se[2])` for the log HR of IMRT and `r fmt(hr$se[1])` for that of SBRT, because the matched IMRT group has more than 40 times as many patients.
 
@@ -248,25 +197,74 @@ The matched HR for IMRT is `r fmt(hr$est[2], 3)` (see @fig-hr), which is slightl
 #| fig-cap: "Matched hazard ratios for death reported by O'Donnell et al. (2018), with 95% confidence intervals. The dashed line marks equal survival. The labels on the right give the description of each result in the abstract."
 #| fig-width: 7.5
 #| fig-height: 2.6
+library(ggplot2)
 
-hr_plot <- hr |>
-  mutate(group = factor(group, levels = rev(group)),
-         verdict = c("\u201cequal OS\u201d", "\u201cworse OS\u201d"))
+# Matched hazard ratios (abstract, p. 563; Results, p. 571)
+hr_plot <- data.frame(
+  group   = c("SBRT vs brachytherapy", "IMRT vs brachytherapy"),
+  est     = c(1.477, 1.455),
+  lo      = c(0.746, 1.300),
+  hi      = c(2.926, 1.628),
+  verdict = c("\u201cequal OS\u201d", "\u201cworse OS\u201d")   # words of the abstract
+)
+hr_plot$group <- factor(hr_plot$group, levels = rev(hr_plot$group))
+
+font <- getOption("ace.font", "")          # this page uses Roboto; "" is your default font
+grey <- "#767676"
 
 ggplot(hr_plot, aes(x = est, y = group, color = group)) +
-  geom_vline(xintercept = 1, linetype = "dashed", color = ace_axis, linewidth = 0.5) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = grey, linewidth = 0.5) +
   geom_segment(aes(x = lo, xend = hi, yend = group), linewidth = 1.1) +
   geom_point(size = 3.6) +
-  geom_text(aes(x = 3.25, label = verdict), hjust = 0, size = 3.6, color = ace_text) +
-  scale_color_manual(values = c("SBRT vs brachytherapy" = ace_purple_dark,
-                                "IMRT vs brachytherapy" = ace_blue_dark)) +
+  geom_text(aes(x = 3.25, label = verdict), hjust = 0, size = 3.6, color = grey, family = font) +
+  scale_color_manual(values = c("SBRT vs brachytherapy" = "#cf50cf",
+                                "IMRT vs brachytherapy" = "#02cfe6")) +
   scale_x_log10(breaks = c(0.75, 1, 1.5, 2, 3), limits = c(0.7, 4.4)) +
   labs(x = "Hazard ratio for death (log scale)", y = NULL) +
-  theme_ace() +
-  theme(legend.position = "none")
+  theme_minimal(base_size = 12, base_family = font) +
+  theme(
+    legend.position = "none",
+    panel.grid = element_blank(),
+    axis.line = element_line(color = grey, linewidth = 0.35),
+    axis.ticks = element_line(color = grey, linewidth = 0.35),
+    axis.ticks.length = unit(3, "pt"),
+    axis.title = element_text(face = "bold", color = grey),
+    axis.text = element_text(color = grey),
+    plot.margin = margin(8, 8, 8, 8)
+  )
 ```
 
 The Discussion acknowledges that the SBRT group was "a small sample size" and states that the analysis is hypothesis generating and is not a recommendation of SBRT over brachytherapy. The Results section and the Results sentence of the abstract also correctly report no significant difference. The caveats of the Discussion appear in neither the abstract nor the Conclusions section, apart from a call for prospective studies in the latter. The paragraph that contains them adds that the confidence intervals suggest the survival analysis is appropriate. The conclusion of equal or comparable survival can not be established from the reported result. We count it once, although the article states it in three places, which warrants one instance of 1-@riv-2.8. This finding does not mean that survival after SBRT was worse. The study can not distinguish between the two.
+
+```{r}
+#| label: code-equal
+#| results: hide
+# Hazard ratios (HRs) for death, compared with brachytherapy.
+# Matched: abstract, p. 563, and Results, p. 571. Regression: Table 3, p. 571.
+hr <- data.frame(
+  analysis = c("Matched", "Matched", "Regression", "Regression"),
+  boost    = c("SBRT", "IMRT", "SBRT", "IMRT"),
+  est      = c(1.477, 1.455, 1.142, 1.531),
+  lo       = c(0.746, 1.300, 0.686, 1.406),
+  hi       = c(2.926, 1.628, 1.901, 1.666)
+)
+
+# Standard error of the log HR implied by the confidence interval, and p value
+hr$se <- (log(hr$hi) - log(hr$lo)) / (2 * qnorm(.975))
+hr$p  <- 2 * pnorm(-abs(log(hr$est)) / hr$se)
+
+# Limits of the interval as percent change in the rate of death
+hr$lo_pct <- 100 * (hr$lo - 1)
+hr$hi_pct <- 100 * (hr$hi - 1)
+print(hr, digits = 3)
+
+# Smallest HR that the matched SBRT analysis had 80% power to detect
+mde80 <- exp((qnorm(.975) + qnorm(.80)) * hr$se[1])
+print(mde80)
+
+# The regression interval for SBRT contains the regression HR for IMRT
+print(hr$lo[3] < hr$est[4] & hr$est[4] < hr$hi[3])
+```
 
 
 ### Comparable dose after SBRT and brachytherapy {#sec-dose}
@@ -274,6 +272,22 @@ The Discussion acknowledges that the SBRT group was "a small sample size" and st
 The Conclusions section states that, for patients who can not receive brachytherapy, SBRT may be an alternative with "comparable BED and overall survival". The article uses BED for *biologically equivalent dose*, a measure of radiation dose that accounts for the size of each treatment. Doses are reported in *gray* (Gy). The Discussion makes the same claim about this cohort. Yet the article states that the database does not record the brachytherapy dose and that the authors "could not derive a BED" for patients who received brachytherapy. A dose is available for only one of the two groups being compared.
 
 The only comparison the article offers is with other publications, in which it reports brachytherapy doses between 86 and 100. Those doses were given to other patients. The article does not state which dose scale they are on. On the scale that the article uses for its own patients, the median SBRT dose is about 76 Gy, which is below the range. On the scale of the *biologically effective dose*, the same treatment is about `r fmt(bed_sbrt, 1)` Gy, which is inside it. Neither reading provides a dose for the brachytherapy patients in this study. The claim that this cohort received comparable doses warrants one further instance of 1-@riv-2.8.
+
+```{r}
+#| label: code-dose
+#| results: hide
+# Median doses in Table 1: 45 Gy to the pelvis and an SBRT boost of 25 Gy in
+# fractions of 5 Gy. The tumor's sensitivity to fraction size (alpha/beta) is 10 Gy.
+total    <- c(pelvis = 45, boost = 25)
+fraction <- c(pelvis = 1.8, boost = 5)
+
+# Equivalent dose in 2 Gy fractions, the scale the article uses
+eqd2_sbrt <- sum(total * (fraction + 10) / (2 + 10))
+
+# Biologically effective dose
+bed_sbrt <- sum(total * (1 + fraction / 10))
+print(c(EQD2 = eqd2_sbrt, BED = bed_sbrt))
+```
 
 
 ## Values and labels that are wrong as reported {#sec-labels}
@@ -283,16 +297,59 @@ A reported value or label that is wrong as written, and that the rest of the art
 
 ### Comorbidities in the matched groups {#sec-comorbidity}
 
-Table 4 describes the patients who were matched. In the matched SBRT group, `r any4["sbrt"]` of 25 patients are reported to have a comorbidity score (the Charlson/Deyo score) above 0. The matched patients were drawn from the 42 SBRT patients described in Table 1, of whom only `r any1["sbrt"]` have a score above 0. A subset can not contain more of these patients than the group it came from. The same contradiction appears for IMRT, where Table 4 reports `r format(any4["imrt"], big.mark = ",")` matched patients with a score above 0 and Table 1 reports `r any1["imrt"]` in the full group.
+Table 4 describes the patients who were matched. In the matched SBRT group, `r matched["SBRT"]` of 25 patients are reported to have a comorbidity score (the Charlson/Deyo score) above 0. The matched patients were drawn from the 42 SBRT patients described in Table 1, of whom only `r full["SBRT"]` have a score above 0. A subset can not contain more of these patients than the group it came from. The same contradiction appears for IMRT, where Table 4 reports `r num(matched["IMRT"])` matched patients with a score above 0 and Table 1 reports `r full["IMRT"]` in the full group.
 
 The contradiction disappears if the two rows of Table 4 have their labels exchanged. Read that way, six matched SBRT patients and 205 matched IMRT patients have a comorbidity, which Table 1 allows. As labeled, the table tells the reader that more than three quarters of the matched patients had comorbidities. With the labels exchanged, the proportion is one quarter or less. The labels warrant one instance of 1-@riv-2.4. An exchange of labels would not affect the balance between the matched groups or the HR.
+
+```{r}
+#| label: code-comorbidity
+#| results: hide
+# Patients with a comorbidity score above 0
+full    <- c(SBRT = 11, IMRT = 181 + 56)   # full groups, Table 1, p. 565
+matched <- c(SBRT = 19, IMRT = 1049)       # matched groups, Table 4, p. 572
+other   <- c(SBRT = 6,  IMRT = 205)        # matched patients labeled score 0
+
+# A matched group can not contain more of these patients than the full group
+comorbidity <- data.frame(full, matched, possible = matched <= full,
+                          labels_exchanged = other,
+                          possible_if_exchanged = other <= full)
+print(comorbidity)
+
+# Proportion of matched patients with a comorbidity, as labeled and exchanged
+print(rbind(as_labeled = matched, exchanged = other) / rep(matched + other, each = 2))
+```
 
 
 ### Median follow-up {#sec-followup}
 
-The Results report a median follow-up of 24.8 months for brachytherapy, 22.2 months for SBRT, and 37.0 months for IMRT. Figure 2A reports the number of patients still *at risk* at 30 months, meaning that they were alive and still being followed at that time. For brachytherapy that number is `r format(risk30["brachy"], big.mark = ",")` of the `r format(risk0["brachy"], big.mark = ",")` patients in the figure (`r pct(risk30["brachy"] / risk0["brachy"])`). Because more than half of the patients were followed beyond 30 months, the median follow-up must be longer than 30 months. This remains true if the 1,471 brachytherapy patients who are absent from the figure are counted as having no follow-up at all, because `r format(risk30["brachy"], big.mark = ",")` is `r pct(risk30["brachy"] / n_brachy)` of all `r format(n_brachy, big.mark = ",")` patients. The median also exceeds 30 months if it is taken only among patients who survived. With survival read from the curve in Figure 2A, more of the surviving patients were followed beyond 30 months than left follow-up before then.
+The Results report a median follow-up of 24.8 months for brachytherapy, 22.2 months for SBRT, and 37.0 months for IMRT. Figure 2A reports the number of patients still *at risk* at 30 months, meaning that they were alive and still being followed at that time. For brachytherapy that number is `r num(at_risk_30["brachytherapy"])` of the `r num(at_risk_0["brachytherapy"])` patients in the figure (`r pct(at_risk_30["brachytherapy"] / at_risk_0["brachytherapy"])`). Because more than half of the patients were followed beyond 30 months, the median follow-up must be longer than 30 months. This remains true if the 1,471 brachytherapy patients who are absent from the figure are counted as having no follow-up at all, because `r num(at_risk_30["brachytherapy"])` is `r pct(at_risk_30["brachytherapy"] / n_brachy)` of all `r num(n_brachy)` patients. The median also exceeds 30 months if it is taken only among patients who survived. With survival read from the curve in Figure 2A, more of the surviving patients were followed beyond 30 months than left follow-up before then.
 
-A median of 24.8 months for brachytherapy is not possible under these definitions, which warrants one instance of 1-@riv-2.4. In the IMRT group, `r risk30["imrt"]` of `r format(risk0["imrt"], big.mark = ",")` patients (`r pct(risk30["imrt"] / risk0["imrt"])`) remained at risk at 30 months. A median of 37.0 months is therefore not possible across all IMRT patients. That median is possible among the IMRT patients who survived. The values for the two groups may have been exchanged. We count only the brachytherapy value.
+A median of 24.8 months for brachytherapy is not possible under these definitions, which warrants one instance of 1-@riv-2.4. In the IMRT group, `r at_risk_30["IMRT"]` of `r num(at_risk_0["IMRT"])` patients (`r pct(at_risk_30["IMRT"] / at_risk_0["IMRT"])`) remained at risk at 30 months. A median of 37.0 months is therefore not possible across all IMRT patients. That median is possible among the IMRT patients who survived. The values for the two groups may have been exchanged. We count only the brachytherapy value.
+
+```{r}
+#| label: code-followup
+#| results: hide
+# Numbers at risk in Figure 2A, p. 569
+at_risk_0  <- c(brachytherapy = 12924, SBRT = 30, IMRT = 1254)
+at_risk_30 <- c(brachytherapy = 7516,  SBRT = 10, IMRT = 439)
+n_brachy   <- 14395                        # all brachytherapy patients, Table 1
+
+# Proportion still followed at 30 months. Above one half, the median is above 30.
+print(at_risk_30 / at_risk_0)
+print(at_risk_30[["brachytherapy"]] / n_brachy)
+
+# Brachytherapy patients who survived. Survival is read from the curve in Figure
+# 2A at 0, 30, 60, 90, and 120 months, so these inputs are approximate.
+n    <- c(12924, 7516, 3783, 1350, 128)
+surv <- c(1, .73, .60, .52, .43)
+drop <- 1 - surv[-1] / surv[-5]            # risk of death in each interval
+
+# Most patients who can have left follow-up alive before 30 months
+left_before <- (n[1] - n[2]) - n[2] * (1 / surv[2] - 1)
+# Fewest patients followed past 30 months who were alive when follow-up ended
+alive_after <- n[2] - sum(n[2:4] * drop[2:4]) - n[5]
+print(c(left_before_30 = left_before, alive_after_30 = alive_after))
+```
 
 
 ### The stage IVB hazard ratio {#sec-ivb}
@@ -300,6 +357,32 @@ A median of 24.8 months for brachytherapy is not possible under these definition
 The *stage* of a cancer describes how far it has spread. Stage IVA cervical cancer has grown into nearby organs and stage IVB has spread to distant organs. Table 3 reports the results of a *Cox model*, a regression model for the time until an event such as death. The table gives an adjusted HR of `r fmt(ivb["est"], 3)` for stage IVB disease with a 95% confidence interval from `r fmt(ivb["lo"], 3)` to `r fmt(ivb["hi"], 3)`. The width of this interval depends on how many deaths occurred, because an estimate based on few deaths is imprecise. In a Cox model, the standard error of the log HR for a group can not be smaller than $1/\sqrt{d}$, where $d$ is the number of deaths in that group. Adjusting for other variables can only make the standard error larger. This bound applies to the standard errors that a Cox model reports by default. The article describes no alternative.
 
 The reported interval implies a standard error of `r fmt(ivb_se, 3)`, which requires at least `r ivb_deaths` deaths. Table 1 reports `r n_ivb` patients with stage IVB disease. If every one of them had died, the narrowest possible interval around the reported HR would run from `r fmt(ivb_best[1])` to `r fmt(ivb_best[2])`. The interval can not describe the stage IVB patients. It could describe the `r n_iva` patients with stage IVA disease, so the row may carry the wrong label. This warrants one instance of 1-@riv-2.4. The interval reported for stage IVA is wider than expected. Its width corresponds to about 13 deaths among `r n_iva` patients. We do not count that interval, because the bound does not exclude an interval that is too wide.
+
+```{r}
+#| label: code-ivb
+#| results: hide
+# Adjusted HR for stage IVB, Table 3, p. 571
+ivb <- c(est = 2.865, lo = 2.480, hi = 3.311)
+n_ivb <- 12 + 57 + 0                       # stage IVB patients, Table 1
+n_iva <- 134 + 343 + 1                     # stage IVA patients, Table 1
+
+# Standard error of the log HR implied by a 95% confidence interval
+se_ci <- function(lo, hi) (log(hi) - log(lo)) / (2 * qnorm(.975))
+ivb_se <- se_ci(ivb[["lo"]], ivb[["hi"]])
+
+# The standard error is at least 1 / sqrt(deaths), so deaths are at least 1 / se^2.
+# The limits are widened by their rounding to give the smallest possible number.
+ivb_deaths <- ceiling(1 / se_ci(ivb[["lo"]] - .0005, ivb[["hi"]] + .0005)^2)
+print(c(se = ivb_se, deaths_needed = ivb_deaths, IVB_patients = n_ivb, IVA_patients = n_iva))
+
+# Narrowest interval possible if all stage IVB patients had died
+ivb_best <- ivb[["est"]] * exp(c(-1, 1) * qnorm(.975) / sqrt(n_ivb))
+print(ivb_best)
+
+# Deaths that match the width of the interval for stage IVA (2.051 to 6.181)
+iva_deaths <- 1 / se_ci(2.051, 6.181)^2
+print(iva_deaths)
+```
 
 
 ### The direction of the chemotherapy results {#sec-chemo}
@@ -310,20 +393,74 @@ The Results also list not receiving chemotherapy among the factors associated wi
 
 Both contradictions would be explained if the labels of the chemotherapy group and its reference were reversed in the two tables. The article does not allow a reader to confirm this for survival. The two results warrant two instances of 2-@riv-2.4.
 
+```{r}
+#| label: code-chemo
+#| results: hide
+# Patients who received no chemotherapy, Table 1
+none  <- c(IMRT = 267,  brachytherapy = 2047)
+total <- c(IMRT = 1468, brachytherapy = 14395)
+
+# Unadjusted odds ratio of receiving IMRT without chemotherapy. Table 2 reports 0.695.
+odds <- none / (total - none)
+or_nochemo <- odds[["IMRT"]] / odds[["brachytherapy"]]
+print(or_nochemo)
+```
+
 
 ### An odds ratio for a group with no patients {#sec-race}
 
 Table 2 reports that Hispanic patients had an odds ratio of 1.682 for receiving SBRT (95% CI [0.223, 12.674]). Table 1 reports that none of the 42 SBRT patients were Hispanic. When a group contains no patients who received the treatment, the estimated odds are zero and a logistic regression can not return a finite odds ratio above 1. The value of 1.682 can not describe Hispanic patients as Table 1 defines them. The reported value is close to the one for the group labeled "Other" in Table 1, which contains one SBRT patient. The unadjusted odds ratio for that group is `r fmt(or_other)` with a standard error of `r fmt(se_other)`, against a reported 1.682 with a standard error of `r fmt(se_hisp)`. The row may therefore be mislabeled. This warrants one instance of 1-@riv-2.4.
+
+```{r}
+#| label: code-race
+#| results: hide
+# Counts in Table 1 for the "Other" group and the White reference group
+other <- c(SBRT = 1,  brachytherapy = 232)
+white <- c(SBRT = 28, brachytherapy = 10915)
+
+# Unadjusted odds ratio of receiving SBRT and the standard error of its log
+or_other <- (other[["SBRT"]] / white[["SBRT"]]) / (other[["brachytherapy"]] / white[["brachytherapy"]])
+se_other <- sqrt(sum(1 / c(other, white)))
+
+# Standard error implied by the reported Hispanic interval, 0.223 to 12.674 (Table 2)
+se_hisp <- (log(12.674) - log(.223)) / (2 * qnorm(.975))
+print(c(or_other = or_other, se_other = se_other, or_reported = 1.682, se_reported = se_hisp))
+```
 
 
 ### Other values and statements that disagree {#sec-text}
 
 Four further values or statements are contradicted elsewhere in the article, which warrants four instances of 4-@riv-2.4. They are as follows:
 
-1. The abstract and the Results report that 42 of 15,905 patients (0.8%) received SBRT. The correct percentage is `r pct(n_sbrt / n_all, 2)`. The three reported percentages sum to 100.5%. The sum is 100% when 0.3% replaces 0.8%.
-2. The Results state that SBRT patients had a lower comorbidity index than IMRT patients (*p* = .016). Table 1 reports a comorbidity in `r pct(any1["sbrt"] / n_sbrt)` of SBRT patients and `r pct(any1["imrt"] / n_imrt)` of IMRT patients. The *p* value reproduces from the counts in Table 1. The test therefore appears to have been performed on these counts and its direction misreported. SBRT patients were lower in one respect, because none had a score of 2 against `r pct(56 / n_imrt)` of IMRT patients.
+1. The abstract and the Results report that 42 of 15,905 patients (0.8%) received SBRT. The correct percentage is `r pct(n_group["SBRT"] / sum(n_group), 2)`. The three reported percentages sum to 100.5%. The sum is 100% when 0.3% replaces 0.8%.
+2. The Results state that SBRT patients had a lower comorbidity index than IMRT patients (*p* = .016). Table 1 reports a comorbidity in `r pct(any_comorbidity["SBRT"])` of SBRT patients and `r pct(any_comorbidity["IMRT"])` of IMRT patients. The *p* value reproduces from the counts in Table 1. The test therefore appears to have been performed on these counts and its direction misreported. SBRT patients were lower in one respect, because none had a score of 2 against `r pct(score_2["IMRT"])` of IMRT patients.
 3. The Results list histology among the factors significantly associated with survival in the univariate analysis, which examines one characteristic at a time. Table 3 reports *p* = .120 for histology in that analysis.
 4. The Results report a median dose of 75.5 Gy for SBRT and 63.7 Gy for IMRT and cite Table 1 for the comparison. Table 1 reports 76.8 Gy and 64.8 Gy. The quartiles differ as well. The value of 75.5 Gy reproduces from the median doses in Table 1 (`r fmt(dose_18, 1)` Gy) under the fraction size (the dose given in each session) that the Methods describe, with a ratio of 10 Gy for the sensitivity of the tumor to fraction size. The Discussion reports a third pair of values, 76.2 Gy and 64.2 Gy. The SBRT value is consistent with the alternative fraction size that the authors describe as a sensitivity analysis (`r fmt(dose_20, 2)` Gy), so we do not count this pair.
+
+```{r}
+#| label: code-text
+#| results: hide
+# 1. Percentage of patients in each group (abstract, p. 563; Table 1, p. 565)
+n_group <- c(SBRT = 42, IMRT = 1468, brachytherapy = 14395)
+pct_group <- 100 * n_group / sum(n_group)
+print(pct_group, digits = 3)
+print(c(as_reported = 90.5 + 0.8 + 9.2, with_0.3 = 90.5 + 0.3 + 9.2))
+
+# 2. Comorbidity scores of 0, 1, and 2, Table 1
+cci <- cbind(SBRT = c(31, 11, 0), IMRT = c(1231, 181, 56))
+any_comorbidity <- 1 - cci[1, ] / colSums(cci)
+score_2 <- cci[3, ] / colSums(cci)
+print(rbind(any_comorbidity, score_2))
+p_cci <- suppressWarnings(chisq.test(cci, correct = FALSE))$p.value
+print(p_cci)
+
+# 4. SBRT dose in 2 Gy fractions, with 1.8 or 2 Gy pelvic fractions (median
+#    doses of 45 and 25 Gy, boost fractions of 5 Gy, alpha/beta of 10 Gy)
+eqd2 <- function(dose, fraction) dose * (fraction + 10) / 12
+dose_18 <- eqd2(45, 1.8) + eqd2(25, 5)
+dose_20 <- eqd2(45, 2.0) + eqd2(25, 5)
+print(c(fractions_1.8 = dose_18, fractions_2.0 = dose_20))
+```
 
 
 ## Statistics that are inconsistent with each other {#sec-inconsistent}
@@ -336,34 +473,177 @@ A reported statistic that can not be true together with the numbers reported bes
 In regression models of this kind, the confidence interval is calculated by adding and subtracting the same amount from the estimate on the logarithmic scale. The estimate must then equal the geometric mean of the two limits (the square root of their product). The same quantities determine the *p* value. We checked every row of Tables 2 and 3 in this way, with every value free to fall anywhere in its rounding interval. Four results in four rows fail and can not be attributed to an evident typographical error (see @tbl-ci).
 
 ```{r}
-#| label: ci-data
-#| include: false
-ci <- tribble(
-  ~Row,                                      ~est,  ~lo,   ~hi,   ~p,     ~check,
-  "Table 3, no chemotherapy (adjusted HR)",  0.775, 0.649, 0.790, NA,     "estimate",
-  "Table 3, stage II (adjusted HR)",         1.420, 1.334, 1.555, NA,     "estimate",
-  "Table 2, stage II (IMRT odds ratio)",     1.196, 1.001, 1.429, .058,   "p",
-  "Table 2, Medicare (IMRT odds ratio)",     0.762, 0.597, 0.973, .069,   "p"
-)
-ci$mid <- mid_ci(ci$lo, ci$hi)
-rng <- mapply(p_ci_range, ci$est, ci$lo, ci$hi)
-ci$plo <- rng[1, ]; ci$phi <- rng[2, ]
-stopifnot(abs(ci$mid[1:2] - ci$est[1:2]) > .015, all(ci$p[3:4] > ci$phi[3:4]))
-p3 <- function(x) sub("^0", "", formatC(x, format = "f", digits = 3))
+#| label: code-ci
+#| results: hide
+# Every estimate in Table 2 (odds ratios) and Table 3 (HRs), as reported
+tables <- read.csv(strip.white = TRUE, text = "
+table, row, p, est, lo, hi
+Table 2 IMRT, Age, <0.001, 1.019, 1.013, 1.026
+Table 2 IMRT, No comorbidity, 0.179, 0.896, 0.763, 1.052
+Table 2 IMRT, Facility comprehensive, 0.398, 0.905, 0.718, 1.140
+Table 2 IMRT, Facility academic, <0.001, 0.604, 0.479, 0.762
+Table 2 IMRT, Facility integrated, 0.003, 0.606, 0.434, 0.847
+Table 2 IMRT, Payer Private, 0.007, 0.750, 0.608, 0.924
+Table 2 IMRT, Payer Medicaid, 0.244, 0.877, 0.704, 1.094
+Table 2 IMRT, Payer Medicare, 0.069, 0.762, 0.597, 0.973
+Table 2 IMRT, Payer other government, 0.200, 0.652, 0.339, 1.254
+Table 2 IMRT, Income 38000 to 47999, 0.010, 0.805, 0.682, 0.950
+Table 2 IMRT, Income 48000 to 62999, 0.331, 0.921, 0.780, 1.088
+Table 2 IMRT, Income 63000 or more, 0.103, 0.864, 0.725, 1.030
+Table 2 IMRT, Stage II, 0.058, 1.196, 1.001, 1.429
+Table 2 IMRT, Stage III, <0.001, 2.298, 1.926, 2.743
+Table 2 IMRT, Stage IVA, <0.001, 5.252, 4.031, 6.845
+Table 2 IMRT, Stage IVB, 0.001, 2.930, 1.510, 5.684
+Table 2 IMRT, N1, <0.001, 1.495, 1.293, 1.730
+Table 2 IMRT, NX, 0.422, 0.929, 0.775, 1.112
+Table 2 IMRT, M1, <0.001, 1.780, 1.477, 2.146
+Table 2 IMRT, MX, 0.109, 1.419, 0.925, 2.176
+Table 2 IMRT, No chemotherapy, <0.001, 0.695, 0.591, 0.818
+Table 2 SBRT, Age, 0.042, 1.032, 1.001, 1.063
+Table 2 SBRT, No comorbidity, 0.202, 0.620, 0.297, 1.292
+Table 2 SBRT, Payer Private, 0.945, 1.055, 0.229, 4.857
+Table 2 SBRT, Payer Medicaid, 0.568, 1.574, 0.332, 7.471
+Table 2 SBRT, Payer Medicare, 0.314, 2.240, 0.465, 10.777
+Table 2 SBRT, Income 38000 to 47999, 0.466, 1.480, 0.516, 4.248
+Table 2 SBRT, Income 48000 to 62999, 0.921, 1.061, 0.333, 3.374
+Table 2 SBRT, Income 63000 or more, 0.005, 3.956, 1.514, 10.337
+Table 2 SBRT, Race Black, 0.479, 1.367, 0.576, 3.246
+Table 2 SBRT, Race Asian, 0.046, 2.550, 1.018, 6.388
+Table 2 SBRT, Race Hispanic, 0.614, 1.682, 0.223, 12.674
+Table 2 SBRT, Stage II, 0.177, 1.930, 0.743, 5.013
+Table 2 SBRT, Stage III, 0.006, 3.828, 1.482, 9.891
+Table 2 SBRT, Stage IVA, 0.478, 2.169, 0.256, 18.373
+Table 2 SBRT, No chemotherapy, 0.197, 0.607, 0.284, 1.296
+Table 3 univariate, Age, <0.001, 1.016, 1.015, 1.018
+Table 3 univariate, No comorbidity, <0.001, 0.661, 0.616, 0.710
+Table 3 univariate, Facility comprehensive, 0.187, 1.086, 0.961, 1.228
+Table 3 univariate, Facility academic, 0.769, 1.018, 0.902, 1.150
+Table 3 univariate, Facility integrated, 0.371, 1.076, 0.917, 1.263
+Table 3 univariate, Facility other, 0.480, 1.310, 0.619, 2.772
+Table 3 univariate, Payer Private, 0.557, 1.074, 0.846, 1.362
+Table 3 univariate, Payer Medicaid, 0.612, 0.943, 0.753, 1.181
+Table 3 univariate, Payer Medicare, 0.032, 1.282, 1.022, 1.608
+Table 3 univariate, Payer other government, <0.001, 1.738, 1.386, 2.179
+Table 3 univariate, Payer unknown, 0.375, 0.850, 0.594, 1.217
+Table 3 univariate, Income 38000 to 47999, 0.289, 0.962, 0.894, 1.034
+Table 3 univariate, Income 48000 to 62999, <0.001, 0.859, 0.796, 0.927
+Table 3 univariate, Income 63000 or more, <0.001, 0.852, 0.788, 0.922
+Table 3 univariate, Race Black, 0.022, 1.085, 1.012, 1.165
+Table 3 univariate, Race Asian, 0.103, 0.899, 0.792, 1.022
+Table 3 univariate, Race Hispanic, 0.002, 0.501, 0.323, 0.777
+Table 3 univariate, Race Other, 0.588, 1.060, 0.859, 1.307
+Table 3 univariate, Spanish origin, <0.001, 0.703, 0.641, 0.771
+Table 3 univariate, Spanish origin unknown, 0.034, 1.116, 1.008, 1.234
+Table 3 univariate, Adenocarcinoma, 0.120, 1.1056, 0.986, 1.130
+Table 3 univariate, Grade moderately, 0.094, 1.121, 0.981, 1.281
+Table 3 univariate, Grade poorly, <0.001, 1.318, 1.155, 1.506
+Table 3 univariate, Grade anaplastic, 0.003, 1.520, 1.154, 2.000
+Table 3 univariate, Grade unknown, 0.014, 1.183, 1.034, 1.353
+Table 3 univariate, Stage II, <0.001, 1.410, 1.310, 1.519
+Table 3 univariate, Stage III, <0.001, 2.625, 2.434, 2.831
+Table 3 univariate, Stage IVA, <0.001, 4.687, 2.712, 8.100
+Table 3 univariate, Stage IVB, <0.001, 3.729, 2.720, 5.113
+Table 3 univariate, Stage unknown, <0.001, 4.225, 3.719, 4.801
+Table 3 univariate, N1 pelvis, <0.001, 1.624, 1.519, 1.736
+Table 3 univariate, N1 beyond pelvis, <0.001, 2.652, 2.336, 3.011
+Table 3 univariate, NX, 0.005, 1.109, 1.032, 1.190
+Table 3 univariate, M1, <0.001, 2.708, 2.500, 2.932
+Table 3 univariate, MX, <0.001, 1.683, 1.395, 2.032
+Table 3 univariate, No chemotherapy, <0.001, 0.809, 0.755, 0.868
+Table 3 univariate, Chemotherapy unknown, 0.086, 0.579, 0.310, 1.079
+Table 3 univariate, SBRT, 0.001, 2.222, 1.360, 3.631
+Table 3 univariate, IMRT, <0.001, 2.073, 1.912, 2.249
+Table 3 adjusted, Age, <0.001, 1.010, 1.007, 1.013
+Table 3 adjusted, No comorbidity, <0.001, 0.762, 0.709, 0.820
+Table 3 adjusted, Facility comprehensive, 0.146, 1.097, 0.0968, 1.243
+Table 3 adjusted, Facility academic, 0.277, 1.071, 0.946, 1.213
+Table 3 adjusted, Facility integrated, 0.210, 1.110, 0.943, 1.307
+Table 3 adjusted, Facility other, 0.003, 1.255, 1.080, 1.458
+Table 3 adjusted, Payer Private, 0.004, 0.859, 0.774, 0.952
+Table 3 adjusted, Payer Medicaid, 0.015, 1.141, 1.026, 1.269
+Table 3 adjusted, Payer Medicare, <0.001, 1.265, 1.121, 1.426
+Table 3 adjusted, Payer other government, 0.196, 0.818, 0.604, 1.109
+Table 3 adjusted, Payer unknown, 0.504, 0.920, 0.719, 1.176
+Table 3 adjusted, Income 38000 to 47999, 0.125, 0.943, 0.876, 1.016
+Table 3 adjusted, Income 48000 to 62999, 0.001, 0.876, 0.810, 0.947
+Table 3 adjusted, Income 63000 or more, 0.002, 0.876, 0.807, 0.952
+Table 3 adjusted, Race Black, 0.630, 0.982, 0.910, 1.059
+Table 3 adjusted, Race Asian, 0.017, 0.852, 0.747, 0.971
+Table 3 adjusted, Race Hispanic, 0.038, 0.614, 0.388, 0.972
+Table 3 adjusted, Race Other, 0.557, 0.936, 0.750, 1.168
+Table 3 adjusted, Spanish origin, <0.001, 0.716, 0.649, 0.790
+Table 3 adjusted, Spanish origin unknown, 0.384, 1.048, 0.943, 1.165
+Table 3 adjusted, Adenocarcinoma, <0.001, 1.231, 1.146, 1.322
+Table 3 adjusted, Grade moderately, 0.462, 1.053, 0.918, 1.208
+Table 3 adjusted, Grade poorly, 0.008, 1.203, 1.050, 1.379
+Table 3 adjusted, Grade anaplastic, 0.070, 1.293, 0.979, 1.708
+Table 3 adjusted, Grade unknown, 0.555, 1.042, 0.908, 1.196
+Table 3 adjusted, Stage II, <0.001, 1.420, 1.334, 1.555
+Table 3 adjusted, Stage III, <0.001, 2.378, 2.194, 2.578
+Table 3 adjusted, Stage IVA, <0.001, 3.561, 2.051, 6.181
+Table 3 adjusted, Stage IVB, <0.001, 2.865, 2.480, 3.311
+Table 3 adjusted, Stage unknown, <0.001, 3.681, 3.211, 4.221
+Table 3 adjusted, N1 pelvis, <0.001, 1.431, 1.334, 1.535
+Table 3 adjusted, N1 beyond pelvis, 0.133, 1.132, 0.963, 1.331
+Table 3 adjusted, NX, 0.842, 1.008, 0.935, 1.086
+Table 3 adjusted, M1, <0.001, 2.123, 1.914, 2.355
+Table 3 adjusted, MX, 0.139, 1.162, 0.952, 1.417
+Table 3 adjusted, No chemotherapy, <0.001, 0.775, 0.649, 0.790
+Table 3 adjusted, Chemotherapy unknown, 0.209, 0.670, 0.359, 1.252
+Table 3 adjusted, SBRT, 0.609, 1.142, 0.686, 1.901
+Table 3 adjusted, IMRT, <0.001, 1.531, 1.406, 1.666
+")
+less <- grepl("<", tables$p)               # p reported as below .001
+p_reported <- as.numeric(sub("<", "", tables$p))
+
+# Each reported value can fall anywhere in its rounding interval
+h <- .0005
+tables$mid <- sqrt(tables$lo * tables$hi)  # estimate implied by the interval
+mid_lo <- sqrt((tables$lo - h) * (tables$hi - h))
+mid_hi <- sqrt((tables$lo + h) * (tables$hi + h))
+est_ok <- tables$est + h >= mid_lo & tables$est - h <= mid_hi
+
+# Lowest and highest p value (Wald test) over all combinations of rounding
+p_ci <- function(est, lo, hi) 2 * pnorm(-abs(log(est)) / ((log(hi) - log(lo)) / (2 * qnorm(.975))))
+combos <- expand.grid(est = c(-h, h), lo = c(-h, h), hi = c(-h, h))
+p_all <- apply(combos, 1, function(k) p_ci(tables$est + k[["est"]], tables$lo + k[["lo"]], tables$hi + k[["hi"]]))
+tables$p_lo <- apply(p_all, 1, min)
+tables$p_hi <- apply(p_all, 1, max)
+crosses_1 <- abs(tables$est - 1) <= h      # an estimate that can equal 1 has p = 1
+tables$p_hi[crosses_1] <- 1
+p_ok <- ifelse(less, tables$p_lo < .001,
+               p_reported >= tables$p_lo - h & p_reported <= tables$p_hi + h)
+
+# Rows that fail. Two of them are typographical errors (see "Typographical errors").
+inconsistent <- tables[!est_ok | !p_ok, ]
+print(nrow(tables))
+print(inconsistent, digits = 3)
 ```
 
 ```{r}
 #| label: tbl-ci
 #| tbl-cap: "Results in Tables 2 and 3 whose reported values are inconsistent with each other."
 #| echo: false
+# House styling of the rows that code-ci finds, without the two typographical errors.
+ci <- rbind(
+  inconsistent[inconsistent$table == "Table 3 adjusted" & inconsistent$row == "No chemotherapy", ],
+  inconsistent[inconsistent$table == "Table 3 adjusted" & inconsistent$row == "Stage II", ],
+  inconsistent[inconsistent$table == "Table 2 IMRT" & inconsistent$row == "Stage II", ],
+  inconsistent[inconsistent$table == "Table 2 IMRT" & inconsistent$row == "Payer Medicare", ]
+)
+stopifnot(nrow(ci) == 4)
+ci$Row <- c("Table 3, no chemotherapy (adjusted HR)", "Table 3, stage II (adjusted HR)",
+            "Table 2, stage II (IMRT odds ratio)", "Table 2, Medicare (IMRT odds ratio)")
+below <- grepl("<", ci$p)
 ci_tab <- ci |>
   transmute(
     Row,
     `Reported (CI)` = sprintf("%s [%s, %s]", fmt(est, 3), fmt(lo, 3), fmt(hi, 3)),
     `Implied` = fmt(mid, 3),
-    `Reported *p*` = ifelse(is.na(p), "< .001", p3(p)),
-    `Reproduced *p*` = ifelse(check == "p", paste0(p3(floor(plo * 1000) / 1000), " to ", p3(ceiling(phi * 1000) / 1000)), "< .001"),
+    `Reported *p*` = ifelse(below, "< .001", sub("^0", "", p)),
+    `Reproduced *p*` = ifelse(below, "< .001", paste0(p3(floor(p_lo * 1000) / 1000), " to ", p3(ceiling(p_hi * 1000) / 1000))),
     Consistent = "No")
+rownames(ci_tab) <- NULL
 yesno_tt(ci_tab, col = "Consistent", center = names(ci_tab)[2:5],
          notes = "Note. Intervals are at the 95 percent level. The implied estimate is the square root of the product of its limits. The reproduced p-values are Wald tests calculated from the reported estimate and interval, shown as a range over the rounding of all three values.",
          width = c(.30, .22, .10, .13, .14, .11)) |>
@@ -372,15 +652,73 @@ yesno_tt(ci_tab, col = "Consistent", center = names(ci_tab)[2:5],
 
 For no chemotherapy, the reported HR of 0.775 lies near the upper end of an interval whose midpoint is `r fmt(ci$mid[1], 3)`. The same interval, 0.649 to 0.790, is reported for patients of Spanish origin, whose HR is 0.716. For the two rows of Table 2, the interval excludes 1, which corresponds to a *p* value below .05, yet the reported *p* values are .058 and .069. We reproduced these *p* values with a Wald test, which divides the log of the estimate by its standard error. A likelihood ratio test, the common alternative, does not produce values this large. We also considered whether a statistical correction could explain the four rows. The article describes none. A correction for multiple comparisons would affect the other rows of the table, which reproduce without one. Robust standard errors change the interval and the *p* value together, so the two would still agree. The four rows warrant four instances of 4-@riv-2.2.
 
+```{r}
+#| label: code-lr
+#| results: hide
+# Could a likelihood ratio test explain the reported p values of .058 and .069?
+# For each odds ratio and its standard error, build a 2 x 2 table that has both,
+# for a range of group size ratios, and calculate the test.
+lr_p <- function(or, lo, hi, ratio, base = .095) {
+  se <- (log(hi) - log(lo)) / (2 * qnorm(.975))
+  p0 <- base                               # share receiving IMRT, reference group
+  p1 <- or * p0 / (1 - p0) / (1 + or * p0 / (1 - p0))
+  n1 <- (1 / (p1 * (1 - p1)) + 1 / (ratio * p0 * (1 - p0))) / se^2
+  n0 <- ratio * n1
+  obs <- rbind(n1 * c(p1, 1 - p1), n0 * c(p0, 1 - p0))
+  expected <- outer(rowSums(obs), colSums(obs)) / sum(obs)
+  pchisq(2 * sum(obs * log(obs / expected)), df = 1, lower.tail = FALSE)
+}
+ratios <- c(.3, 1, 3, 10)
+lr <- rbind(stage_II = sapply(ratios, function(r) lr_p(1.196, 1.001, 1.429, r)),
+            Medicare = sapply(ratios, function(r) lr_p(.762, .597, .973, r)))
+colnames(lr) <- paste("ratio", ratios)
+print(lr, digits = 2)
+```
+
 
 ### The comparison of cancer stage between SBRT and IMRT {#sec-stage}
 
 The Results state that SBRT patients had a lower FIGO stage (the international staging system for cervical cancer) than IMRT patients (*p* = .026). The chi-squared test on the counts in Table 1 gives *p* = `r p3(p_stage)`, or `r p3(p_stage_known)` with the patients of unknown stage removed. The same test reproduces the *p* values that the sentence reports for comorbidity (`r p3(p_cci)`) and for treatment duration (`r p3(p_dur)`). The Methods describe no other test for variables of this kind. The reported value for stage can not be reproduced with that test, which warrants one instance of 1-@riv-2.2.
 
+```{r}
+#| label: code-stage
+#| results: hide
+# Counts for SBRT and IMRT, Table 1. The article reports p = .026 for stage,
+# .016 for comorbidity, and .007 for treatment duration (p. 567).
+chi_p <- function(SBRT, IMRT) {
+  counts <- cbind(SBRT, IMRT)
+  counts <- counts[rowSums(counts) > 0, ]
+  suppressWarnings(chisq.test(counts, correct = FALSE))$p.value
+}
+
+# Stage I, II, III, IV not specified, IVA, IVB, unknown
+stage_sbrt <- c(7, 16, 18, 0, 1, 0, 0)
+stage_imrt <- c(273, 435, 526, 11, 134, 12, 77)
+p_stage       <- chi_p(stage_sbrt, stage_imrt)
+p_stage_known <- chi_p(stage_sbrt[-7], stage_imrt[-7])
+
+p_cci <- chi_p(c(31, 11, 0), c(1231, 181, 56))   # comorbidity score 0, 1, 2
+p_dur <- chi_p(c(9, 31, 2), c(649, 794, 25))     # three categories of duration
+print(c(stage = p_stage, stage_known = p_stage_known, comorbidity = p_cci, duration = p_dur))
+```
+
 
 ### The size of the matched IMRT group {#sec-matched-n}
 
-Table 4 reports that 1,249 IMRT patients were matched to 1,249 brachytherapy patients. The counts in the IMRT column sum to `r format(t4_imrt[["comorbidity"]], big.mark = ",")` for comorbidity, for histology, and for nodal status. The percentages for these variables are also calculated from 1,254. The brachytherapy column sums to 1,249 for each of these variables. Figure 2A reports 1,254 IMRT patients at the start of the survival analysis, before matching. The IMRT column may therefore describe the patients before they were matched. If 1,249 of the 1,254 patients were matched, the difference is small. If 1,082 were matched, as Figure 1 reports (see @sec-flow), the table may not describe the matched group. The reported group size and the counts beneath it can not both be correct. The article does not reveal which number is wrong, which warrants one instance of 1-@riv-2.2.
+Table 4 reports that 1,249 IMRT patients were matched to 1,249 brachytherapy patients. The counts in the IMRT column sum to `r num(t4_imrt[["comorbidity"]])` for comorbidity, for histology, and for nodal status. The percentages for these variables are also calculated from 1,254. The brachytherapy column sums to 1,249 for each of these variables. Figure 2A reports 1,254 IMRT patients at the start of the survival analysis, before matching. The IMRT column may therefore describe the patients before they were matched. If 1,249 of the 1,254 patients were matched, the difference is small. If 1,082 were matched, as Figure 1 reports (see @sec-flow), the table may not describe the matched group. The reported group size and the counts beneath it can not both be correct. The article does not reveal which number is wrong, which warrants one instance of 1-@riv-2.2.
+
+```{r}
+#| label: code-matched-n
+#| results: hide
+# Counts in the matched IMRT comparison, Table 4, p. 572. Each group is
+# reported to contain 1,249 patients.
+t4_imrt <- c(comorbidity = 205 + 1049, histology = 1048 + 206, nodes = 647 + 344 + 67 + 196)
+t4_brachy <- c(comorbidity = 195 + 1054, histology = 1050 + 199, nodes = 671 + 311 + 81 + 186)
+print(rbind(IMRT = t4_imrt, brachytherapy = t4_brachy))
+
+# The reported percentages for comorbidity in the IMRT column are 16.3 and 83.7
+print(100 * rbind(of_1249 = c(205, 1049) / 1249, of_1254 = c(205, 1049) / 1254), digits = 3)
+```
 
 
 ## Other findings {#sec-other}
@@ -404,6 +742,23 @@ Three errors have an evident correct value and affect no result, which warrants 
 2. Table 3 reports a univariate HR of 1.1056 for adenocarcinoma. Its confidence interval and *p* value correspond to 1.056.
 3. Table 3 reports a lower confidence limit of .0968 for comprehensive community cancer programs. The HR and upper limit correspond to 0.968.
 
+```{r}
+#| label: code-typos
+#| results: hide
+# 1. The groups must sum to 15,905
+print(c(text = 14394, Table_1 = 14395) + 1468 + 42)
+
+# 2 and 3. The estimate implied by each interval is the square root of the product
+# of its limits. Reported: HR 1.1056 (0.986 to 1.130) and HR 1.097 (.0968 to 1.243).
+print(c(adenocarcinoma = sqrt(0.986 * 1.130),
+        comprehensive_as_reported = sqrt(.0968 * 1.243),
+        comprehensive_with_0.968 = sqrt(.968 * 1.243)))
+
+# p value for adenocarcinoma with HR 1.1056 and with 1.056. Reported: .120.
+se <- (log(1.130) - log(0.986)) / (2 * qnorm(.975))
+print(2 * pnorm(-log(c(HR_1.1056 = 1.1056, HR_1.056 = 1.056)) / se))
+```
+
 
 ### Observations that are not counted {#sec-observations}
 
@@ -411,8 +766,33 @@ Four observations do not meet the criteria for a violation and are recorded for 
 
 1. The abstract does not report the number of patients in the matched analysis. The abstract gives group sizes of 42, 1,468, and 14,394, whereas the matched SBRT result is based on 25 and 70 patients. Of the 42 SBRT patients, 30 had a boost "directed at the pelvis with adequate follow-up" and 25 of these could be matched. The article does not define adequate follow-up. The first step excluded 29% of SBRT patients, 15% of IMRT patients, and 10% of brachytherapy patients. The article reports 12 SBRT patients in 2013, the last year of the study, so the excluded patients may be those diagnosed too recently to have follow-up.
 2. The matched HR for IMRT appears only in the abstract. The Results report no matched comparison of survival for IMRT.
-3. In the univariate analysis of Table 3, the HRs for the insurance groups appear to be shifted by one row, because their standard errors are about twice as large as in the adjusted model and their pattern matches the adjusted HRs of the neighboring rows.
+3. In the univariate analysis of Table 3, the HRs for the insurance groups may be shifted by one row. The standard errors for private insurance, Medicaid, and Medicare are about twice as large as in the adjusted model, and the HRs resemble the adjusted HRs of the neighboring rows.
 4. The values reported as biologically equivalent doses are on the scale of equivalent doses in 2 Gy fractions. A reader who compares these values with doses from other publications needs to know which scale each one uses (see @sec-dose).
+
+```{r}
+#| label: code-observations
+#| results: hide
+# 1. Patients excluded before the survival analysis (Table 1, Figures 1 and 2A)
+treated  <- c(SBRT = 42, IMRT = 1468, brachytherapy = 14395)
+analyzed <- c(SBRT = 30, IMRT = 1254, brachytherapy = 12924)
+print(rbind(excluded = treated - analyzed, percent = 100 * (1 - analyzed / treated)), digits = 2)
+
+# 3. Standard errors of the log HRs for insurance, Table 3
+payer <- c("Private", "Medicaid", "Medicare", "Other government", "Unknown")
+se_ci <- function(lo, hi) (log(hi) - log(lo)) / (2 * qnorm(.975))
+insurance <- data.frame(
+  payer,
+  univariate_hr = c(1.074, 0.943, 1.282, 1.738, 0.850),
+  adjusted_hr   = c(0.859, 1.141, 1.265, 0.818, 0.920),
+  univariate_se = se_ci(c(.846, .753, 1.022, 1.386, .594), c(1.362, 1.181, 1.608, 2.179, 1.217)),
+  adjusted_se   = se_ci(c(.774, 1.026, 1.121, .604, .719), c(.952, 1.269, 1.426, 1.109, 1.176))
+)
+print(insurance, digits = 2)
+
+# Univariate HRs moved up one row, with the first row as the reference
+print(rbind(univariate_moved = insurance$univariate_hr[-1] / insurance$univariate_hr[1],
+            adjusted = insurance$adjusted_hr[-5]), digits = 3)
+```
 
 
 ## Conclusion {#sec-conclusion}
@@ -448,6 +828,10 @@ riv <- riv_summary_table("reports/ACE2026003/index.qmd",
   label = "tbl-riv-summary")
 stopifnot(sum(riv$instances) == 24)
 ```
+
+## Acknowledgments {.unnumbered}
+
+Jessica Newby suggested this study for audit. Ms. Newby was treated for cervical cancer and works as a holistic cancer coach.
 
 \clearpage
 

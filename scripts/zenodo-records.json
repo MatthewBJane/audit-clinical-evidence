@@ -22,5 +22,14 @@
       "reserved_doi": "10.5281/zenodo.23331179",
       "version": 1
     }
+  },
+  "ACE2026003": {
+    "live": {
+      "concept_doi": "10.5281/zenodo.25821890",
+      "deposition_id": 25821891,
+      "doi": "10.5281/zenodo.25821891",
+      "reserved_doi": "10.5281/zenodo.25821891",
+      "version": 1
+    }
   }
 }
