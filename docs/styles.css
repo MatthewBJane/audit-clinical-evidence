@@ -4467,37 +4467,6 @@ body.homepage .ace-step p { margin: 0; font-size: 0.93rem; color: var(--ace-fg);
   body.homepage .ace-step + .ace-step { padding-left: 0; padding-right: 0; border-left: 0; }
 }
 
-body.homepage .ace-standard {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem 2rem;
-  margin-top: 2.4rem;
-  padding: 1.3rem 1.4rem;
-  border: 1px dashed var(--ace-rule-strong);
-  background: var(--ace-surface-2);
-}
-body.homepage .ace-standard .ace-eyebrow { margin: 0.15rem 0 0; color: var(--ace-muted); }
-body.homepage .ace-standard ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem 1.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-body.homepage .ace-standard li {
-  display: flex;
-  gap: 0.55rem;
-  font: 500 0.85rem/1.45 "Roboto Mono", monospace;
-  color: var(--ace-fg);
-}
-body.homepage .ace-standard li::before { content: "[x]"; flex: none; font-weight: 700; color: var(--ace-link); }
-@media (max-width: 860px) {
-  body.homepage .ace-standard,
-  body.homepage .ace-standard ul { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* ---- ACE-RIV grid (markup: _includes/home-riv.md, from riv.yml) ---- */
 body.homepage .ace-riv-grid { display: grid; gap: 0.9rem; }
 body.homepage .ace-riv-row {
