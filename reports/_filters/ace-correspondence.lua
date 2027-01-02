@@ -40,6 +40,8 @@ end
 local STAGE_RANK = { sent = 1, response = 2, decision = 3 }
 local STAGE_NAME = { [0] = "Letter in preparation", "Letter sent", "In discussion", "Decision" }
 local STEP_LABEL = { "Letter sent", "Response received", "Decision" }
+-- Log entries that do not move a thread to another stage.
+local EVENT_LABEL = { ["follow-up"] = "Follow-up sent" }
 local OUTCOME = {
   ["none"] = { label = "No action", class = "none" },
   ["correction"] = { label = "Correction", class = "correction" },
@@ -83,7 +85,12 @@ local function thread_state(th)
   for _, e in ipairs(list(th.events)) do
     events[#events + 1] = { date = str(e.date), stage = str(e.stage), note = str(e.note) }
   end
-  table.sort(events, function(a, b) return a.date < b.date end)
+  -- by date; events on the same day keep the order of the file
+  for i, e in ipairs(events) do e.i = i end
+  table.sort(events, function(a, b)
+    if a.date ~= b.date then return a.date < b.date end
+    return a.i < b.i
+  end)
   local stage, reached = 0, {}
   for _, e in ipairs(events) do
     local r = STAGE_RANK[e.stage] or 0
@@ -100,7 +107,7 @@ local function status_text(st, today)
   elseif st.stage == 1 then
     local n = days_between(st.reached[1], today)
     return "Letter sent " .. nice_date(st.reached[1]) .. "; awaiting a response" ..
-      (n and n >= 0 and (" (" .. n .. (n == 1 and " day" or " days") .. ")") or "") .. "."
+      (n and n > 0 and (" (" .. n .. (n == 1 and " day" or " days") .. ")") or "") .. "."
   elseif st.stage == 2 then
     return "Response received " .. nice_date(st.reached[2]) .. "; discussion under way."
   else
@@ -228,7 +235,7 @@ local function build(meta)
             local r = STAGE_RANK[e.stage]
             t[#t + 1] = string.format(
               '<li><span class="acec-ev-date">%s</span><span class="acec-ev-stage acec-pill-%d">%s</span><span class="acec-ev-note">%s</span></li>',
-              esc(e.date), r or 0, esc(r and STEP_LABEL[r] or e.stage), esc(e.note))
+              esc(e.date), r or 0, esc(r and STEP_LABEL[r] or EVENT_LABEL[e.stage] or e.stage), esc(e.note))
           end
           t[#t + 1] = "</ul>"
         end

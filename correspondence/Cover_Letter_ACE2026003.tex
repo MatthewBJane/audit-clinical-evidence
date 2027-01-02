@@ -1,0 +1,141 @@
+% ACE cover letter to a journal: one page, sent with the audit report.
+%
+% Letter to the International Journal of Gynecological Cancer (Elsevier for IGCS and ESGO) about O'Donnell et al. (2018).
+% Made from letter_template.tex. To make a letter, copy this file (e.g. ACE2026002_letter.tex), fill in the
+% \def lines in the VARIABLES block, and compile with xelatex from this
+% directory. Nothing below the VARIABLES block needs editing. Values left at
+% their defaults print as magenta [placeholders] so they are easy to spot.
+%
+% Fonts and the logo are the report's own (reports/_extensions/ace-formatting).
+
+\documentclass[10pt,a4paper]{article}
+\usepackage{xcolor}
+\definecolor{acemagenta}{HTML}{E262E2}
+\newcommand{\ph}[1]{\textcolor{acemagenta}{[#1]}}   % a placeholder, magenta until filled in
+
+% ------------------------------------------------------------------ VARIABLES
+\def\aceid{ACE2026003}
+\def\letterdate{2 January 2027}
+\def\recipientname{Dr René Pareja}
+\def\journal{International Journal of Gynecological Cancer}
+\def\publisher{Elsevier}
+\def\recipientemail{}
+\def\nerrors{24}
+\def\nerrorsjournal{24}
+\def\reporturl{https://auditclinicalevidence.org/reports/ACE2026003}
+\def\reportdoi{10.5281/zenodo.25821891}
+\def\findings{The abstract concludes that patients who received a stereotactic body radiotherapy (SBRT) boost had equal overall survival to patients who received brachytherapy, the standard treatment. The results can not support this conclusion, because the comparison has only 25 SBRT patients and 70 brachytherapy patients. Its hazard ratio is 1.477 with a 95\% confidence interval from 0.746 to 2.926. This interval includes a rate of death almost three times as high after SBRT. The article also concludes that the two techniques deliver a comparable dose, yet it states that no brachytherapy dose could be calculated. Additionally, several reported statistics contradict each other.}
+\def\recommendation{a substantial correction of the article. If the authors can not provide corrected analyses, ACE recommends retraction}
+\def\authorsnote{ACE has not contacted the authors.}
+\def\enclosure{ACE2026003.pdf}
+% ------------------------------------------------------------------ END
+
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage[a4paper, left=25mm, right=25mm, top=15mm, bottom=16mm]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Roboto}[
+  Path=../reports/_extensions/ace-formatting/acePDF/Roboto/static/,
+  Scale=0.9, Extension=.ttf,
+  UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic]
+\setmonofont{RobotoMono}[
+  Path=../reports/_extensions/ace-formatting/acePDF/Roboto_Mono/static/,
+  Scale=0.9, Extension=.ttf,
+  UprightFont=*-Medium, BoldFont=*-Bold, ItalicFont=*-Italic]
+
+\definecolor{aceink}{HTML}{111418}
+\definecolor{acegrey}{HTML}{5A6570}
+\definecolor{acelabel}{HTML}{767676}
+\definecolor{acerule}{HTML}{BFC5CA}
+\definecolor{highlight}{HTML}{4F5B66}
+\definecolor{acepanel}{HTML}{F3F4F6}
+\hypersetup{colorlinks=true, urlcolor=highlight, linkcolor=highlight, pdftitle={Audit Clinical Evidence: cover letter \aceid}}
+\urlstyle{same}
+
+\color{aceink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setstretch{1.06}
+\pagestyle{empty}
+
+% Small grey mono label, as on the report cover.
+\newcommand{\lab}[1]{{\ttfamily\footnotesize\color{acelabel}#1}}
+\newcommand{\acerule}{{\color{acerule}\hrule height 0.5pt}}
+
+\begin{document}
+
+% ---- letterhead ----------------------------------------------------------
+\vspace*{-7mm}
+\noindent
+\begin{minipage}[b]{0.5\textwidth}
+  \includegraphics[width=46mm]{../brand/logo_whitebg_text.png}
+\end{minipage}%
+\begin{minipage}[b]{0.5\textwidth}
+  \raggedleft
+  \lab{COVER LETTER \textbar{} \aceid}\\[2pt]
+  \lab{\letterdate}\\[2pt]
+  \lab{auditclinicalevidence.org}\\[2pt]
+  \lab{contact@auditclinicalevidence.org}
+\end{minipage}
+
+\vspace{6pt}
+\acerule
+\vspace{10pt}
+
+% ---- addressee panel ---------------------------------------------------------
+\begin{tcolorbox}[enhanced, breakable=false, colback=acepanel, colframe=acepanel,
+  borderline west={2.2pt}{0pt}{acemagenta}, arc=0pt, outer arc=0pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt, boxsep=0pt]
+\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{17mm}X@{}}
+  \leavevmode\lab{TO}       & Dr René Pareja, Editor-in-Chief, \textit{\journal}\\
+  \leavevmode\lab{RE}       & \textbf{Audit report \aceid{} on an article published in the \textit{\journal}}\\
+\end{tabularx}
+
+\vspace{3pt}{\color{acerule}\hrule height 0.4pt}\vspace{5pt}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{17mm}X@{}}
+  \leavevmode\lab{2018} & O'Donnell, B., Shiao, J. C., Pezzi, T. A., Waheed, N., Sharma, S., Bonnen, M. D., \& Ludwig, M. S. (2018). Stereotactic body radiation therapy, intensity-modulated radiation therapy, and brachytherapy boost modalities in invasive cervical cancer: A study of the National Cancer Data Base. \textit{International Journal of Gynecological Cancer}, 28(3), 563--574. \lab{DOI 10.1097/IGC.0000000000001200}\\
+\end{tabularx}}
+\end{tcolorbox}
+
+\vspace{6pt}
+Dear Dr Pareja,
+
+Audit Clinical Evidence (ACE) is an independent initiative that publishes reproducible audits of clinical research. We write to you at the start of your term as Editor-in-Chief about an article that the journal published in 2018, cited above. The report, \aceid, is published on the ACE website and permanently archived with a DOI. A copy is enclosed.
+
+\begin{tabular}{@{\hspace{8mm}}l@{\hspace{4mm}}l}
+  \lab{Report}  & {\ttfamily\small\reporturl}\\
+  \lab{Archive} & {\ttfamily\small https://doi.org/\reportdoi}
+\end{tabular}
+
+\findings{} We found no evidence that the data were fabricated.
+
+The conclusion bears on the choice between SBRT and the standard treatment for women with cervical cancer. The study is cited by 42 articles, 10 of them reviews or meta-analyses, and a 2025 systematic review of SBRT boosts repeats the statement that survival was equal. In total, the report documents \nerrors{} errors. The report includes the code behind its calculations, so each finding can be checked independently. On the basis of these findings, ACE recommends \recommendation. The decision belongs to the journal.
+
+We ask that the journal assess the report under its research integrity procedures and the COPE guidelines, and let us know the outcome. \authorsnote{} We would welcome a response from the authors and will publish any response alongside the report, in full or quoted in part, as described in our correspondence policy at \url{https://auditclinicalevidence.org/disclaimers}.
+
+ACE records its correspondence with journals on a public page, \url{https://auditclinicalevidence.org/correspondence}, which shows the date this letter was sent, the date of any reply, and the journal's decision. If this letter should go to a different office, we would be grateful for the correct address.
+
+Sincerely,
+
+\vspace{4pt}
+\begin{tabular}{@{}l@{\hspace{18mm}}l@{}}
+  \textbf{Matthew B. Jané} & \textbf{Kutenda F. Mvududu}\\
+  University of Connecticut & University of Massachusetts Boston\\
+  \lab{matthew@auditclinicalevidence.org} & \lab{kutenda@auditclinicalevidence.org}
+\end{tabular}
+
+\vspace{2pt}
+on behalf of Audit Clinical Evidence
+
+\vfill
+\acerule
+\vspace{4pt}
+\lab{Enclosure: \enclosure}\hfill\lab{Audit Clinical Evidence \textbar{} auditclinicalevidence.org}
+
+\end{document}

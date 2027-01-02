@@ -1,0 +1,142 @@
+% ACE cover letter to a journal: one page, sent with the audit report.
+%
+% Letter to PLOS ONE (PLOS) about Xia et al. (2014).
+% Made from letter_template.tex. To make a letter, copy this file (e.g. ACE2026002_letter.tex), fill in the
+% \def lines in the VARIABLES block, and compile with xelatex from this
+% directory. Nothing below the VARIABLES block needs editing. Values left at
+% their defaults print as magenta [placeholders] so they are easy to spot.
+%
+% Fonts and the logo are the report's own (reports/_extensions/ace-formatting).
+
+\documentclass[10pt,a4paper]{article}
+\usepackage{xcolor}
+\definecolor{acemagenta}{HTML}{E262E2}
+\newcommand{\ph}[1]{\textcolor{acemagenta}{[#1]}}   % a placeholder, magenta until filled in
+
+% ------------------------------------------------------------------ VARIABLES
+\def\aceid{ACE2027001}
+\def\letterdate{2 January 2027}
+\def\recipientname{PLOS Publication Ethics}
+\def\journal{PLOS ONE}
+\def\publisher{PLOS}
+\def\recipientemail{pub-ethics@plos.org}
+\def\nerrors{19}
+\def\nerrorsjournal{19}
+\def\reporturl{https://auditclinicalevidence.org/reports/ACE2027001}
+\def\reportdoi{10.5281/zenodo.25890141}
+\def\findings{Each of the 224 rows in the data file published with the article appears to be duplicated. It has the same values as one other row in 23 columns, including the date of surgery, the operation time, the blood loss, and the surgeon's written notes. The duplicated values include rare events. In one pair, both rows describe an 83-year-old woman who bled from a small artery on the day of surgery and was operated on again (our translation from Chinese). It is virtually impossible for 224 different patients to produce this pattern.}
+\def\recommendation{retraction of the article}
+\def\authorsnote{ACE has not contacted the authors.}
+\def\enclosure{ACE2027001.pdf}
+% ------------------------------------------------------------------ END
+
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage[a4paper, left=25mm, right=25mm, top=15mm, bottom=16mm]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Roboto}[
+  Path=../reports/_extensions/ace-formatting/acePDF/Roboto/static/,
+  Scale=0.9, Extension=.ttf,
+  UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic]
+\setmonofont{RobotoMono}[
+  Path=../reports/_extensions/ace-formatting/acePDF/Roboto_Mono/static/,
+  Scale=0.9, Extension=.ttf,
+  UprightFont=*-Medium, BoldFont=*-Bold, ItalicFont=*-Italic]
+
+\definecolor{aceink}{HTML}{111418}
+\definecolor{acegrey}{HTML}{5A6570}
+\definecolor{acelabel}{HTML}{767676}
+\definecolor{acerule}{HTML}{BFC5CA}
+\definecolor{highlight}{HTML}{4F5B66}
+\definecolor{acepanel}{HTML}{F3F4F6}
+\hypersetup{colorlinks=true, urlcolor=highlight, linkcolor=highlight, pdftitle={Audit Clinical Evidence: cover letter \aceid}}
+\urlstyle{same}
+
+\color{aceink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setstretch{1.06}
+\pagestyle{empty}
+
+% Small grey mono label, as on the report cover.
+\newcommand{\lab}[1]{{\ttfamily\footnotesize\color{acelabel}#1}}
+\newcommand{\acerule}{{\color{acerule}\hrule height 0.5pt}}
+
+\begin{document}
+
+% ---- letterhead ----------------------------------------------------------
+\vspace*{-7mm}
+\noindent
+\begin{minipage}[b]{0.5\textwidth}
+  \includegraphics[width=46mm]{../brand/logo_whitebg_text.png}
+\end{minipage}%
+\begin{minipage}[b]{0.5\textwidth}
+  \raggedleft
+  \lab{COVER LETTER \textbar{} \aceid}\\[2pt]
+  \lab{\letterdate}\\[2pt]
+  \lab{auditclinicalevidence.org}\\[2pt]
+  \lab{contact@auditclinicalevidence.org}
+\end{minipage}
+
+\vspace{6pt}
+\acerule
+\vspace{10pt}
+
+% ---- addressee panel ---------------------------------------------------------
+\begin{tcolorbox}[enhanced, breakable=false, colback=acepanel, colframe=acepanel,
+  borderline west={2.2pt}{0pt}{acemagenta}, arc=0pt, outer arc=0pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt, boxsep=0pt]
+\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{17mm}X@{}}
+  \leavevmode\lab{TO}       & PLOS Publication Ethics team\newline{\ttfamily\footnotesize\color{acegrey}\recipientemail}\\
+  \leavevmode\lab{CC}       & \textit{\journal} journal office\newline{\ttfamily\footnotesize\color{acegrey}plosone@plos.org}\\
+  \leavevmode\lab{RE}       & \textbf{Audit report \aceid{} on an article published in \textit{\journal}}\\
+\end{tabularx}
+
+\vspace{3pt}{\color{acerule}\hrule height 0.4pt}\vspace{5pt}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{17mm}X@{}}
+  \leavevmode\lab{2014} & Xia, X., Wu, W., Zhang, K., Cen, G., Jiang, T., Cao, J., Huang, K., Huang, C., \& Qiu, Z. (2014). Prognostic significance of complications after laparoscopic colectomy for colon cancer. \textit{PLoS ONE}, 9(10), e108348. \lab{DOI 10.1371/journal.pone.0108348}\\
+\end{tabularx}}
+\end{tcolorbox}
+
+\vspace{6pt}
+Dear Publication Ethics team,
+
+Audit Clinical Evidence (ACE) is an independent initiative that publishes reproducible audits of clinical research. We write to make you aware of our audit of the article cited above. The report, \aceid, is published on the ACE website and permanently archived with a DOI. A copy is enclosed.
+
+\begin{tabular}{@{\hspace{8mm}}l@{\hspace{4mm}}l}
+  \lab{Report}  & {\ttfamily\small\reporturl}\\
+  \lab{Archive} & {\ttfamily\small https://doi.org/\reportdoi}
+\end{tabular}
+
+\findings{} Yet the duplicate rows disagree on the outcomes of the study. In 13 of 112 pairs, one row records a death and the other records a patient who is alive. In 30 rows, a patient is recorded as alive after the article was published. Two rows record a death after the article was submitted. The correct outcomes can not be recovered from the file.
+
+A 2021 meta-analysis of complications after colorectal cancer surgery includes the hazard ratios from this article and counts 224 patients. In total, the report documents \nerrors{} errors or integrity concerns. The report makes no claim about how the file came to contain these values. The code behind each calculation is in the report. On the basis of these findings, ACE recommends \recommendation. The decision belongs to the journal.
+
+We ask that the journal assess the report under its research integrity procedures and the COPE guidelines, request the original hospital and follow-up records for the 224 patients, and let us know the outcome. The article discloses that one co-author, Tao Jiang, was a \textit{\journal} Editorial Board member. \authorsnote{} We would welcome a response from the authors and will publish any response alongside the report, in full or quoted in part, as described in our correspondence policy at \url{https://auditclinicalevidence.org/disclaimers}.
+
+ACE records its correspondence with journals on a public page, \url{https://auditclinicalevidence.org/correspondence}, which shows the date this letter was sent, the date of any reply, and the journal's decision. If this letter should go to a different office, we would be grateful for the correct address.
+
+Sincerely,
+
+\vspace{4pt}
+\begin{tabular}{@{}l@{\hspace{18mm}}l@{}}
+  \textbf{Matthew B. Jané} & \textbf{Kutenda F. Mvududu}\\
+  University of Connecticut & University of Massachusetts Boston\\
+  \lab{matthew@auditclinicalevidence.org} & \lab{kutenda@auditclinicalevidence.org}
+\end{tabular}
+
+\vspace{2pt}
+on behalf of Audit Clinical Evidence
+
+\vfill
+\acerule
+\vspace{4pt}
+\lab{Enclosure: \enclosure}\hfill\lab{Audit Clinical Evidence \textbar{} auditclinicalevidence.org}
+
+\end{document}
