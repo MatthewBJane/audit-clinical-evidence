@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<meta name="ace-build" content="3fadaa05a3">
+<meta name="ace-build" content="14230a526f">
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.10.18">
@@ -48,8 +48,8 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css?v=b85bc7c3" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js?v=e2b09c06"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css?v=886da841" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-29774376e2e8c7d42cc30db5f57dbaa2.min.css?v=29774376" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-3a8964d00d45f6eb00e93a48f4f7ac3b.min.css?v=3a8964d0" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-8fbbff4843b0148fdefcafaf01da8be0.min.css?v=8fbbff48" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-bf17d36b33394011736100fe8478d338.min.css?v=bf17d36b" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -77,23 +77,33 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<!-- Fonts, requested straight from the page head rather than through an
-     @import inside styles.css, so the browser starts fetching them at
-     once. Rubik Glitch (the ACE wordmark) uses display=block: the mark
-     stays invisible for the moment it takes to arrive instead of
-     flashing as plain letters. -->
+<!-- Links to other sites (journals, DOIs) are told only that the
+     visitor came from this site, never which page. Current browsers
+     already do this; the tag makes older ones do the same. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 // Freshness check. GitHub Pages lets a browser reuse a page for up to
 // 10 minutes, so right after a publish someone could still be shown
 // the previous version. Every page carries its own build stamp
 // (scripts/build_stamp.py); this asks for the published stamps,
 // skipping every cache, and if this copy is out of date it fetches
-// the current page and reloads. Tried once per new version, so it can
-// never loop; does nothing offline or when the list is unavailable.
+// the current page and reloads.
+// It can never loop or leave the page blank: it is tried once per new
+// version (and not at all when the browser refuses session storage,
+// because then "once" cannot be remembered), the page is hidden for
+// at most 2.5 seconds, and if the current page cannot be fetched in
+// that time the copy already here is shown as it is.
 (function () {
+  var root = document.documentElement;
   function check() {
     var m = document.querySelector('meta[name="ace-build"]');
     if (!m || !window.fetch || location.protocol === "file:") return;
+    var store;
+    try {
+      store = window.sessionStorage;
+      store.setItem("ace-fresh-test", "1");
+      store.removeItem("ace-fresh-test");
+    } catch (e) { return; }
     var path = decodeURIComponent(location.pathname).replace(/^\//, "");
     if (path === "" || path.slice(-1) === "/") path += "index.html";
     fetch("/version.json?t=" + Date.now(), { cache: "no-store" })
@@ -103,24 +113,45 @@ ul.task-list li input[type="checkbox"] {
         if (!live || live === m.content) return;
         var key = "ace-fresh:" + path;
         try {
-          if (sessionStorage.getItem(key) === live) return;
-          sessionStorage.setItem(key, live);
-        } catch (e) {}
-        document.documentElement.style.visibility = "hidden";
-        var go = function () { location.reload(); };
-        fetch(location.href, { cache: "reload" }).then(go, go);
+          if (store.getItem(key) === live) return;
+          store.setItem(key, live);
+        } catch (e) { return; }
+        var settled = false;
+        var ctrl = window.AbortController ? new AbortController() : null;
+        function show() {
+          if (settled) return;
+          settled = true;
+          clearTimeout(limit);
+          root.style.visibility = "";
+          if (ctrl) ctrl.abort();
+        }
+        var limit = setTimeout(show, 2500);
+        root.style.visibility = "hidden";
+        fetch(location.href, { cache: "reload", signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) {
+            if (settled) return;
+            if (!r.ok) { show(); return; }
+            settled = true;
+            clearTimeout(limit);
+            location.reload();
+          }, show);
       })
       .catch(function () {});
   }
   check();
   // also when the browser restores a page from its back/forward memory
-  window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { root.style.visibility = ""; check(); }
+  });
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&amp;family=Roboto+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Glitch&amp;display=block">
+<!-- Fonts come from this site (fonts/ace-fonts.css), not from Google
+     Fonts: a stylesheet on another host holds the whole page back
+     until that host answers, so a slow or blocked connection to it
+     left visitors with a blank page. The wordmark font is preloaded
+     so it is ready by the time the navbar is drawn. -->
+<link rel="preload" href="./fonts/rubik-glitch-latin-400-normal.woff2?v=e37fe898" as="font" type="font/woff2" crossorigin="">
+<link rel="stylesheet" href="./fonts/ace-fonts.css?v=10ed7f38">
 
 
 <link rel="stylesheet" href="styles.css?v=85ebdaf7">
@@ -833,7 +864,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </footer>
 <!-- GENERATED by scripts/build_categories.py; edit the reports, not this file. -->
-<script>window.aceCategoryFacets = {"Depression": "outcome", "Exercise": "treatment", "Heart Disease": "population", "Older Adults": "population", "RCT": "design"};</script>
+<script>window.aceCategoryFacets = {"Cervical Cancer": "population", "Colon Cancer": "population", "Depression": "outcome", "Exercise": "treatment", "Heart Disease": "population", "Observational": "design", "Older Adults": "population", "RCT": "design", "Radiotherapy": "treatment", "Surgery": "treatment", "Survival": "outcome"};</script>
 <script>
 // Navbar wordmark glitch (styles.css, "WORDMARK HOVER GLITCH"):
 // a burst every 3.8 to 6.4 seconds, at random, like the home page

@@ -88,7 +88,10 @@ local function find_global_affiliation(meta, id)
   return ""
 end
 
-local function author_name(author)
+-- Titles shown before a name, from `author-titles` in reports/_metadata.yml.
+local author_titles = {}
+
+local function plain_author_name(author)
   if author == nil then return "" end
 
   local name = get(author, "name")
@@ -120,6 +123,14 @@ local function author_name(author)
   else
     return stringify(author)
   end
+end
+
+local function author_name(author)
+  local plain = plain_author_name(author)
+  for _, t in ipairs(author_titles) do
+    if plain:sub(-#t.family) == t.family then return t.title .. " " .. plain end
+  end
+  return plain
 end
 
 local function author_email(author)
@@ -456,6 +467,7 @@ function Meta(meta)
   table.insert(lines, provide("aceID", ""))
   table.insert(lines, provide("outputFile", ""))
   table.insert(lines, provide("dateModified", ""))
+  table.insert(lines, provide("copyrightYear", ""))
   table.insert(lines, provide("aceDOI", ""))
   table.insert(lines, provide("aceConceptDOI", ""))
   table.insert(lines, provide("reportStatus", ""))
@@ -477,10 +489,17 @@ function Meta(meta)
   table.insert(lines, renew("aceID", stringify(meta["ace-id"])))
   table.insert(lines, renew("outputFile", stringify(meta["output-file"])))
   table.insert(lines, renew("dateModified", stringify(meta["date-modified"])))
+  -- Year of first publication, for the copyright line on the cover.
+  table.insert(lines, renew("copyrightYear", stringify(meta["date"]):match("%d%d%d%d") or os.date("%Y")))
   table.insert(lines, renew("aceDOI", stringify(meta["doi"])))
   table.insert(lines, renew("aceConceptDOI", stringify(meta["concept-doi"])))
   table.insert(lines, renew("reportStatus", stringify(meta["Status"] or meta["status"])))
   table.insert(lines, renew("reportJournal", stringify(meta["Journal"] or meta["journal"])))
+
+  author_titles = {}
+  for _, t in ipairs(meta["author-titles"] or {}) do
+    table.insert(author_titles, {family = stringify(t.family), title = stringify(t.title)})
+  end
 
   -- Prefer Quarto's richer author metadata.
   local authors = meta["by-author"]

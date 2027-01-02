@@ -27,6 +27,15 @@ knitr::opts_chunk$set(
 
 
 
+# ggplot2 4.0 gave theme_minimal() a white background, which shows as a white box
+# on the site's dark theme. Reports call theme_minimal() in the code readers see,
+# so the background is removed here and that code stays unchanged.
+theme_minimal <- function(...) {
+  ggplot2::theme_minimal(...) +
+    ggplot2::theme(plot.background = ggplot2::element_blank())
+}
+
+
 theme_ace <- function(base_size = 12, base_family = "Roboto") {
   theme_minimal(base_size = base_size, base_family = base_family) +
     theme(

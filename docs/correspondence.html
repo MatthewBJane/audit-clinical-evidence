@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<meta name="ace-build" content="4650786386">
+<meta name="ace-build" content="c4a7ae1b6b">
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.10.18">
@@ -49,8 +49,8 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css?v=b85bc7c3" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js?v=e2b09c06"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css?v=886da841" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-bc842b7bf88775460039cac811469bcd.min.css?v=bc842b7b" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-85d79cf8ba3ba7504daa50933074df32.min.css?v=85d79cf8" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-8fbbff4843b0148fdefcafaf01da8be0.min.css?v=8fbbff48" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-bf17d36b33394011736100fe8478d338.min.css?v=bf17d36b" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -78,23 +78,33 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<!-- Fonts, requested straight from the page head rather than through an
-     @import inside styles.css, so the browser starts fetching them at
-     once. Rubik Glitch (the ACE wordmark) uses display=block: the mark
-     stays invisible for the moment it takes to arrive instead of
-     flashing as plain letters. -->
+<!-- Links to other sites (journals, DOIs) are told only that the
+     visitor came from this site, never which page. Current browsers
+     already do this; the tag makes older ones do the same. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 // Freshness check. GitHub Pages lets a browser reuse a page for up to
 // 10 minutes, so right after a publish someone could still be shown
 // the previous version. Every page carries its own build stamp
 // (scripts/build_stamp.py); this asks for the published stamps,
 // skipping every cache, and if this copy is out of date it fetches
-// the current page and reloads. Tried once per new version, so it can
-// never loop; does nothing offline or when the list is unavailable.
+// the current page and reloads.
+// It can never loop or leave the page blank: it is tried once per new
+// version (and not at all when the browser refuses session storage,
+// because then "once" cannot be remembered), the page is hidden for
+// at most 2.5 seconds, and if the current page cannot be fetched in
+// that time the copy already here is shown as it is.
 (function () {
+  var root = document.documentElement;
   function check() {
     var m = document.querySelector('meta[name="ace-build"]');
     if (!m || !window.fetch || location.protocol === "file:") return;
+    var store;
+    try {
+      store = window.sessionStorage;
+      store.setItem("ace-fresh-test", "1");
+      store.removeItem("ace-fresh-test");
+    } catch (e) { return; }
     var path = decodeURIComponent(location.pathname).replace(/^\//, "");
     if (path === "" || path.slice(-1) === "/") path += "index.html";
     fetch("/version.json?t=" + Date.now(), { cache: "no-store" })
@@ -104,24 +114,45 @@ ul.task-list li input[type="checkbox"] {
         if (!live || live === m.content) return;
         var key = "ace-fresh:" + path;
         try {
-          if (sessionStorage.getItem(key) === live) return;
-          sessionStorage.setItem(key, live);
-        } catch (e) {}
-        document.documentElement.style.visibility = "hidden";
-        var go = function () { location.reload(); };
-        fetch(location.href, { cache: "reload" }).then(go, go);
+          if (store.getItem(key) === live) return;
+          store.setItem(key, live);
+        } catch (e) { return; }
+        var settled = false;
+        var ctrl = window.AbortController ? new AbortController() : null;
+        function show() {
+          if (settled) return;
+          settled = true;
+          clearTimeout(limit);
+          root.style.visibility = "";
+          if (ctrl) ctrl.abort();
+        }
+        var limit = setTimeout(show, 2500);
+        root.style.visibility = "hidden";
+        fetch(location.href, { cache: "reload", signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) {
+            if (settled) return;
+            if (!r.ok) { show(); return; }
+            settled = true;
+            clearTimeout(limit);
+            location.reload();
+          }, show);
       })
       .catch(function () {});
   }
   check();
   // also when the browser restores a page from its back/forward memory
-  window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { root.style.visibility = ""; check(); }
+  });
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&amp;family=Roboto+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Glitch&amp;display=block">
+<!-- Fonts come from this site (fonts/ace-fonts.css), not from Google
+     Fonts: a stylesheet on another host holds the whole page back
+     until that host answers, so a slow or blocked connection to it
+     left visitors with a blank page. The wordmark font is preloaded
+     so it is ready by the time the navbar is drawn. -->
+<link rel="preload" href="./fonts/rubik-glitch-latin-400-normal.woff2?v=e37fe898" as="font" type="font/woff2" crossorigin="">
+<link rel="stylesheet" href="./fonts/ace-fonts.css?v=10ed7f38">
 
 
 <link rel="stylesheet" href="styles.css?v=85ebdaf7">
@@ -416,8 +447,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="acec-rec">ACE recommendation <span class="acec-badge acec-outcome-retraction">Retraction</span></span>
 </header>
 <p class="acec-subtitle">Three randomized controlled trials on exercise and depression</p>
-<div class="acec-thread acec-stage-2" id="acec-ACE2026001-medicine"><div class="acec-thread-head"><span class="acec-journal">Medicine</span><span class="acec-publisher">Wolters Kluwer</span><span class="acec-stage-pill acec-pill-2">In discussion</span></div><p class="acec-articles">Articles: <a href="https://doi.org/10.1097/MD.0000000000015344">Abdelbasset et al.&nbsp;(2019a)</a>, <a href="https://doi.org/10.1097/MD.0000000000016820">Abdelbasset et al.&nbsp;(2019b)</a></p><ol class="acec-steps" data-stage="2"><li class="acec-step acec-done"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Letter sent</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-current"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Response received</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Decision</span><span class="acec-step-date">&nbsp;</span></li></ol><p class="acec-status">Response received October 13, 2026; discussion under way.</p><details class="acec-log"><summary>Recipients and log <span class="acec-log-count">2 entries</span></summary><p class="acec-log-label">Sent to</p><ul class="acec-recipients"><li>Editorial office <a class="acec-email" href="mailto:medicine@wolterskluwer.com">medicine@wolterskluwer.com</a></li><li>Senior Publisher <a class="acec-email" href="mailto:megan.larkin@wolterskluwer.com">megan.larkin@wolterskluwer.com</a></li><li>Publisher <a class="acec-email" href="mailto:hannah.zhang@wolterskluwer.cn">hannah.zhang@wolterskluwer.cn</a></li></ul><p class="acec-log-label">Log</p><ul class="acec-events"><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-1">Letter sent</span><span class="acec-ev-note">Report and cover letter sent to the editorial office and the publisher.</span></li><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-2">Response received</span><span class="acec-ev-note">Publisher acknowledged receipt of the concerns.</span></li></ul></details></div>
-<div class="acec-thread acec-stage-1" id="acec-ACE2026001-clinics"><div class="acec-thread-head"><span class="acec-journal">Clinics</span><span class="acec-publisher">Elsevier</span><span class="acec-stage-pill acec-pill-1">Letter sent</span></div><p class="acec-articles">Article: <a href="https://doi.org/10.6061/clinics/2019/e1017">Abdelbasset et al.&nbsp;(2019c)</a></p><ol class="acec-steps" data-stage="1"><li class="acec-step acec-current"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Letter sent</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Response received</span><span class="acec-step-date">&nbsp;</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Decision</span><span class="acec-step-date">&nbsp;</span></li></ol><p class="acec-status">Letter sent October 13, 2026; awaiting a response (77 days).</p><details class="acec-log"><summary>Recipients and log <span class="acec-log-count">1 entry</span></summary><p class="acec-log-label">Sent to</p><ul class="acec-recipients"><li>Editor-in-Chief, via the editorial office <a class="acec-email" href="mailto:clinics@hc.fm.usp.br">clinics@hc.fm.usp.br</a></li></ul><p class="acec-log-label">Log</p><ul class="acec-events"><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-1">Letter sent</span><span class="acec-ev-note">Report and cover letter sent to the Editor-in-Chief.</span></li></ul></details></div>
+<div class="acec-thread acec-stage-2" id="acec-ACE2026001-medicine"><div class="acec-thread-head"><span class="acec-journal">Medicine</span><span class="acec-publisher">Wolters Kluwer</span><span class="acec-stage-pill acec-pill-2">In discussion</span></div><p class="acec-articles">Articles: <a href="https://doi.org/10.1097/MD.0000000000015344">Abdelbasset et al.&nbsp;(2019a)</a>, <a href="https://doi.org/10.1097/MD.0000000000016820">Abdelbasset et al.&nbsp;(2019b)</a></p><ol class="acec-steps" data-stage="2"><li class="acec-step acec-done"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Letter sent</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-current"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Response received</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Decision</span><span class="acec-step-date">&nbsp;</span></li></ol><p class="acec-status">Response received October 13, 2026; discussion under way.</p><details class="acec-log"><summary>Recipients and log <span class="acec-log-count">2 entries</span></summary><p class="acec-log-label">Sent to</p><ul class="acec-recipients"><li>Editorial office <a class="acec-email" href="mailto:medicine@wolterskluwer.com">medicine@wolterskluwer.com</a></li><li>Senior Publisher <a class="acec-email" href="mailto:megan.larkin@wolterskluwer.com">megan.larkin@wolterskluwer.com</a></li><li>Publisher <a class="acec-email" href="mailto:hannah.zhang@wolterskluwer.cn">hannah.zhang@wolterskluwer.cn</a></li></ul><p class="acec-log-label">Log</p><ul class="acec-events"><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-1">Letter sent</span><span class="acec-ev-note">Report and cover letter sent to the editorial office and the publisher.</span></li><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-2">Response received</span><span class="acec-ev-note">Senior Publisher acknowledged receipt of the concerns.</span></li></ul></details></div>
+<div class="acec-thread acec-stage-1" id="acec-ACE2026001-clinics"><div class="acec-thread-head"><span class="acec-journal">Clinics</span><span class="acec-publisher">Elsevier</span><span class="acec-stage-pill acec-pill-1">Letter sent</span></div><p class="acec-articles">Article: <a href="https://doi.org/10.6061/clinics/2019/e1017">Abdelbasset et al.&nbsp;(2019c)</a></p><ol class="acec-steps" data-stage="1"><li class="acec-step acec-current"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Letter sent</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Response received</span><span class="acec-step-date">&nbsp;</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Decision</span><span class="acec-step-date">&nbsp;</span></li></ol><p class="acec-status">Letter sent October 13, 2026; awaiting a response (81 days).</p><details class="acec-log"><summary>Recipients and log <span class="acec-log-count">1 entry</span></summary><p class="acec-log-label">Sent to</p><ul class="acec-recipients"><li>Editor-in-Chief, via the editorial office <a class="acec-email" href="mailto:clinics@hc.fm.usp.br">clinics@hc.fm.usp.br</a></li></ul><p class="acec-log-label">Log</p><ul class="acec-events"><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-1">Letter sent</span><span class="acec-ev-note">Report and cover letter sent to the Editor-in-Chief.</span></li></ul></details></div>
 </section>
 <section class="acec-audit" id="acec-ACE2026002">
 <header class="acec-audit-head">
@@ -426,7 +457,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="acec-rec">ACE recommendation <span class="acec-badge acec-outcome-retraction">Retraction</span></span>
 </header>
 <p class="acec-subtitle">A randomized controlled trial of progressive resistance training in depressed elders</p>
-<div class="acec-thread acec-stage-1" id="acec-ACE2026002-the-journals-of-gerontology-series-a"><div class="acec-thread-head"><span class="acec-journal">The Journals of Gerontology, Series A</span><span class="acec-publisher">Oxford University Press</span><span class="acec-stage-pill acec-pill-1">Letter sent</span></div><p class="acec-articles">Article: <a href="https://doi.org/10.1093/gerona/52A.1.M27">Singh, Clements, and Fiatarone (1997)</a></p><ol class="acec-steps" data-stage="1"><li class="acec-step acec-current"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Letter sent</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Response received</span><span class="acec-step-date">&nbsp;</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Decision</span><span class="acec-step-date">&nbsp;</span></li></ol><p class="acec-status">Letter sent October 13, 2026; awaiting a response (77 days).</p><details class="acec-log"><summary>Recipients and log <span class="acec-log-count">1 entry</span></summary><p class="acec-log-label">Sent to</p><ul class="acec-recipients"><li>Editor-in-Chief, Medical Sciences <a class="acec-email" href="mailto:Joyce.Siette@westernsydney.edu.au">Joyce.Siette@westernsydney.edu.au</a></li><li>Managing Editor <a class="acec-email" href="mailto:kjackson@geron.org">kjackson@geron.org</a></li></ul><p class="acec-log-label">Log</p><ul class="acec-events"><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-1">Letter sent</span><span class="acec-ev-note">Report and cover letter sent to the Editor-in-Chief and the managing editor.</span></li></ul></details></div>
+<div class="acec-thread acec-stage-1" id="acec-ACE2026002-the-journals-of-gerontology-series-a"><div class="acec-thread-head"><span class="acec-journal">The Journals of Gerontology, Series A</span><span class="acec-publisher">Oxford University Press</span><span class="acec-stage-pill acec-pill-1">Letter sent</span></div><p class="acec-articles">Article: <a href="https://doi.org/10.1093/gerona/52A.1.M27">Singh, Clements, and Fiatarone (1997)</a></p><ol class="acec-steps" data-stage="1"><li class="acec-step acec-current"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Letter sent</span><span class="acec-step-date">2026-10-13</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Response received</span><span class="acec-step-date">&nbsp;</span></li><li class="acec-step acec-todo"><span class="acec-dot" aria-hidden="true"></span><span class="acec-step-label">Decision</span><span class="acec-step-date">&nbsp;</span></li></ol><p class="acec-status">Letter sent October 13, 2026; awaiting a response (81 days).</p><details class="acec-log"><summary>Recipients and log <span class="acec-log-count">1 entry</span></summary><p class="acec-log-label">Sent to</p><ul class="acec-recipients"><li>Editor-in-Chief, Medical Sciences <a class="acec-email" href="mailto:Joyce.Siette@westernsydney.edu.au">Joyce.Siette@westernsydney.edu.au</a></li><li>Managing Editor <a class="acec-email" href="mailto:kjackson@geron.org">kjackson@geron.org</a></li></ul><p class="acec-log-label">Log</p><ul class="acec-events"><li><span class="acec-ev-date">2026-10-13</span><span class="acec-ev-stage acec-pill-1">Letter sent</span><span class="acec-ev-note">Report and cover letter sent to the Editor-in-Chief and the managing editor.</span></li></ul></details></div>
 </section>
 <section class="acec-audit" id="acec-ACE2026003">
 <header class="acec-audit-head">
@@ -870,7 +901,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </footer>
 <!-- GENERATED by scripts/build_categories.py; edit the reports, not this file. -->
-<script>window.aceCategoryFacets = {"Cervical Cancer": "population", "Depression": "outcome", "Exercise": "treatment", "Heart Disease": "population", "Observational": "design", "Older Adults": "population", "RCT": "design", "Radiotherapy": "treatment", "Survival": "outcome"};</script>
+<script>window.aceCategoryFacets = {"Cervical Cancer": "population", "Colon Cancer": "population", "Depression": "outcome", "Exercise": "treatment", "Heart Disease": "population", "Observational": "design", "Older Adults": "population", "RCT": "design", "Radiotherapy": "treatment", "Surgery": "treatment", "Survival": "outcome"};</script>
 <script>
 // Navbar wordmark glitch (styles.css, "WORDMARK HOVER GLITCH"):
 // a burst every 3.8 to 6.4 seconds, at random, like the home page

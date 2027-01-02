@@ -1,0 +1,6 @@
+/*-- scss:defaults --*/
+// The Bootswatch themes (darkly, flatly) import Lato from Google Fonts at the
+// top of the compiled stylesheet. The site never uses Lato (text is Roboto,
+// served from fonts/), and an import from another host holds every page back
+// until that host answers. Turn it off.
+$web-font-path: false;

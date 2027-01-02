@@ -149,5 +149,17 @@ function Pandoc(doc)
   end
 
   for _, b in ipairs(blocks) do doc.blocks:insert(b) end
+
+  -- Title shown before a name in the title block (`author-titles` in
+  -- _metadata.yml). Done last, so the citation above keeps the plain name.
+  for _, t in ipairs(meta["author-titles"] or {}) do
+    for _, a in ipairs(meta["by-author"] or {}) do
+      local given, family = name_parts(a)
+      if family == str(t.family) and type(a.name) == "table" then
+        a.name.literal = pandoc.MetaInlines({ pandoc.Str(str(t.title) .. " " .. given .. " " .. family) })
+      end
+    end
+  end
+  doc.meta = meta
   return doc
 end

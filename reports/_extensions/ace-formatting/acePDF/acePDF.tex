@@ -582,16 +582,16 @@
         \node at ([xshift=6.6cm, yshift=\aceInfoY]current page.west) [anchor=north west, text=acecoverink] {\aceInfoValueFont Creative Commons Attribution 4.0 International (CC BY 4.0)};
         \addtolength{\aceInfoY}{0.62cm}
         \node at ([xshift=2cm, yshift=\aceInfoY]current page.west) [anchor=north west, inner sep=0pt, text=acecovermute] {\aceFacetKeyFont COPYRIGHT};
-        \node at ([xshift=6.6cm, yshift=\aceInfoY]current page.west) [anchor=north west, text=acecoverink] {\aceInfoValueFont © 2026 Matthew B. Jané};
+        \node at ([xshift=6.6cm, yshift=\aceInfoY]current page.west) [anchor=north west, text=acecoverink] {\aceInfoValueFont © \copyrightYear{} Matthew B. Jané};
         \addtolength{\aceInfoY}{0.62cm}
         \ifx\aceConceptDOI\empty\else
         \node at ([xshift=2cm, yshift=\aceInfoY]current page.west) [anchor=north west, inner sep=0pt, text=acecovermute] {\aceFacetKeyFont ALL VERSIONS};
-        \node at ([xshift=6.6cm, yshift=\aceInfoY]current page.west) [anchor=north west] {\aceInfoMonoFont\href{https://doi.org/\aceConceptDOI}{https://doi.org/\aceConceptDOI}};
+        \node at ([xshift=6.6cm, yshift=\aceInfoY]current page.west) [anchor=north west] {\aceInfoMonoFont\if\relax\detokenize\expandafter{\aceConceptDOI}\relax Reserved at deposit\else\href{https://doi.org/\aceConceptDOI}{https://doi.org/\aceConceptDOI}\fi};
         \addtolength{\aceInfoY}{0.62cm}
         \fi
         \ifx\aceDOI\empty\else
         \node at ([xshift=2cm, yshift=\aceInfoY]current page.west) [anchor=north west, inner sep=0pt, text=acecovermute] {\aceFacetKeyFont VERSION DOI};
-        \node at ([xshift=6.6cm, yshift=\aceInfoY]current page.west) [anchor=north west] {\aceInfoMonoFont\href{https://doi.org/\aceDOI}{https://doi.org/\aceDOI}};
+        \node at ([xshift=6.6cm, yshift=\aceInfoY]current page.west) [anchor=north west] {\aceInfoMonoFont\if\relax\detokenize\expandafter{\aceDOI}\relax Reserved at deposit\else\href{https://doi.org/\aceDOI}{https://doi.org/\aceDOI}\fi};
         \addtolength{\aceInfoY}{0.62cm}
         \fi
 

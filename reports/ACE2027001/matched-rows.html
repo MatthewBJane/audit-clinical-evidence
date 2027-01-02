@@ -1,0 +1,137 @@
+<style>
+.ace-mr { max-width: 700px; margin: 0 auto; }
+.ace-mr svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.ace-mr text { font-family: Roboto, sans-serif; }
+.ace-mr .mr-num { stroke: none; fill: #fff; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.ace-mr .mr-head { fill: #767676; font-weight: 700; font-size: 17px; text-anchor: middle; }
+.ace-mr .mr-line { fill: none; stroke-width: 1.4; opacity: .75; pointer-events: none; }
+.ace-mr .mr-stage { position: relative; }
+.ace-mr video { position: absolute; inset: 0; width: 100%; height: 100%; display: none; background: var(--bs-body-bg, transparent); }
+.ace-mr.mr-film video { display: block; }
+.ace-mr.mr-film svg { visibility: hidden; }
+.ace-mr .mr-cell { cursor: pointer; }
+.ace-mr.mr-picked .mr-cell, .ace-mr.mr-picked .mr-line { opacity: .16; }
+.ace-mr.mr-picked .mr-cell.on { opacity: 1; }
+.ace-mr.mr-picked .mr-line.on { opacity: 1; stroke-width: 2.6; }
+.ace-mr .mr-bar { display: flex; align-items: center; gap: .6rem; margin: 0 0 .3rem; min-height: 3.2rem;
+  position: sticky; top: var(--mr-top, 0px); z-index: 2; background: var(--bs-body-bg, transparent); }
+.ace-mr .mr-step { flex: 1; color: #767676; font-size: .92rem; line-height: 1.35; text-align: left; }
+.ace-mr button { border: 1px solid #767676; background: none; color: inherit; border-radius: 4px;
+  padding: .2rem .7rem; font-size: .88rem; white-space: nowrap; }
+.ace-mr button:hover { border-color: #0e9cb0; color: #0e9cb0; }
+.ace-mr button:focus-visible { outline: 2px solid #0e9cb0; outline-offset: 2px; }
+</style>
+<div class="ace-mr" id="ace-matched-rows">
+  <div class="mr-bar">
+    <div class="mr-step">Every row in the first half has an apparent duplicate in the second half.</div>
+    <button type="button" class="mr-pause" hidden>Pause</button>
+    <button type="button" class="mr-replay" hidden>Replay</button>
+  </div>
+  <div class="mr-stage">
+    <svg viewBox="0 0 700 1040" role="img" aria-label="The rows of the first half of the data file in the left column. Every row lies across from its apparent duplicate in the second half."></svg>
+    <video muted playsinline preload="none" aria-label="The 224 rows of the data file are shown as a spreadsheet and then reduced to one column of patient numbers. The second half moves beside the first half and its rows are rearranged so that every row lies across from its apparent duplicate."></video>
+  </div>
+</div>
+<script>
+(function () {
+  // The animation is a recorded video, images/matched-rows-dark.mp4 or -light.mp4.
+  // _matched-rows-source.html is the drawing it was recorded from.
+  // When the video ends, the same final picture is shown as a drawing that
+  // readers can point at. match[i] is the patient in the second half that
+  // duplicates patient i + 1, block[i] is the block (0 to 4) the pair belongs to.
+  var match = __MATCH__, block = __BLOCK__;
+  var root = document.getElementById("ace-matched-rows");
+  var svg = root.querySelector("svg"), film = root.querySelector("video"), step = root.querySelector(".mr-step");
+  var pauseBtn = root.querySelector(".mr-pause"), replayBtn = root.querySelector(".mr-replay");
+  var COLORS = ["#0b7f97", "#b53ab5", "#616a71", "#6450c8", "#b5650f"];
+  var TOP = 30, ROW = 9, W = 104, RIGHT = 700 - W;
+  var DONE = "Every row in the first half has an apparent duplicate in the second half. Point at or tap a row to see its duplicate.";
+  // Description of each step, with the second at which it ends
+  var STEPS = [[2.6, "The data file is a spreadsheet with one row for each patient number. Some of its columns are shown here."],
+               [4.8, "It has 224 rows."], [6.7, "We keep only the patient numbers."],
+               [9.3, "The second half of the spreadsheet moves beside the first half."],
+               [11.5, "Each line connects two rows that appear to be duplicates."],
+               [99, "The rows of the second half move across from their duplicates, one block at a time."]];
+
+  // The final picture
+  function cell(patient, i, x) {
+    var y = TOP + i * ROW;
+    return '<g class="mr-cell" data-pair="' + i + '"><rect x="' + x + '" y="' + (y + .45) + '" width="' + W + '" height="' + (ROW * .9) +
+      '" fill="' + COLORS[block[i]] + '"/><text class="mr-num" font-size="8.64" x="' + (x + W / 2) + '" y="' + (y + ROW / 2 + 3.07) + '">' + patient + "</text></g>";
+  }
+  svg.innerHTML = '<text class="mr-head" x="' + W / 2 + '" y="17">First half</text><text class="mr-head" x="' + (RIGHT + W / 2) + '" y="17">Second half</text>' +
+    match.map(function (m, i) {
+      var y = TOP + (i + .5) * ROW;
+      return '<path class="mr-line" data-pair="' + i + '" stroke="' + COLORS[block[i]] + '" d="M' + (W + 4) + " " + y + "H" + (RIGHT - 4) + '"/>' +
+        cell(i + 1, i, 0) + cell(m, i, RIGHT);
+    }).join("");
+
+  function unpick() {
+    if (!root.hasAttribute("data-pick")) return;
+    root.classList.remove("mr-picked"); root.removeAttribute("data-pick");
+    root.querySelectorAll(".on").forEach(function (e) { e.classList.remove("on"); });
+    step.textContent = DONE;
+  }
+  function pick(e) {
+    var g = e.target.closest && e.target.closest(".mr-cell");
+    if (!g) { unpick(); return; }
+    var i = g.getAttribute("data-pair");
+    if (root.getAttribute("data-pick") === i) return;
+    unpick(); root.setAttribute("data-pick", i); root.classList.add("mr-picked");
+    root.querySelectorAll('[data-pair="' + i + '"]').forEach(function (n) { n.classList.add("on"); });
+    step.textContent = "Patients " + (+i + 1) + " and " + match[i] + " appear to be duplicates.";
+  }
+  svg.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") pick(e); });
+  svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") unpick(); });
+  svg.addEventListener("click", pick);
+
+  // The video
+  function source() { return "images/matched-rows-" + (document.body.classList.contains("quarto-light") ? "light" : "dark") + ".mp4"; }
+  function load(at) {
+    if (film.getAttribute("src") === source()) { film.currentTime = at; return; }
+    film.src = source();
+    if (at) film.addEventListener("loadedmetadata", function () { film.currentTime = at; }, { once: true });
+  }
+  function finish() { film.pause(); root.classList.remove("mr-film"); pauseBtn.hidden = true; step.textContent = DONE; }
+  function start() {
+    unpick(); load(0); root.classList.add("mr-film"); pauseBtn.hidden = false;
+    var p = film.play();
+    if (p) p.catch(function (e) { if (e.name !== "AbortError") finish(); });
+  }
+  film.addEventListener("timeupdate", function () {
+    if (!root.classList.contains("mr-film")) return;
+    for (var k = 0; film.currentTime >= STEPS[k][0]; k++);
+    if (step.textContent !== STEPS[k][1]) step.textContent = STEPS[k][1];
+  });
+  film.addEventListener("play", function () { pauseBtn.textContent = "Pause"; });
+  film.addEventListener("pause", function () { pauseBtn.textContent = "Play"; });
+  film.addEventListener("ended", finish);
+  film.addEventListener("error", finish);
+  pauseBtn.addEventListener("click", function () { if (film.paused) film.play(); else film.pause(); });
+  replayBtn.addEventListener("click", start);
+  // Follow the light and dark switch while the video is on screen
+  new MutationObserver(function () {
+    if (!root.classList.contains("mr-film") || film.getAttribute("src") === source()) return;
+    var going = !film.paused; load(film.currentTime); if (going) film.play();
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+  // Keep the description and the buttons in view below the site's fixed header
+  var header = document.getElementById("quarto-header");
+  if (header) root.style.setProperty("--mr-top", header.offsetHeight + "px");
+  replayBtn.hidden = false;
+  step.textContent = DONE;
+  window.addEventListener("beforeprint", finish);
+  if (!window.IntersectionObserver || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+
+  // Show the first frame when the figure is near, and play once it is in view
+  step.textContent = STEPS[0][1]; root.classList.add("mr-film"); pauseBtn.hidden = true;
+  var near = new IntersectionObserver(function (x) {
+    if (x.some(function (e) { return e.isIntersecting; })) { near.disconnect(); film.preload = "auto"; load(0); }
+  }, { rootMargin: "1200px 0px" });
+  near.observe(root);
+  var seen = new IntersectionObserver(function (x) {
+    if (x.some(function (e) { return e.isIntersecting; })) { seen.disconnect(); if (!film.ended && film.currentTime === 0) start(); }
+  }, { rootMargin: "-35% 0px -64% 0px" });
+  seen.observe(svg);
+})();
+</script>

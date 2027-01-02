@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<meta name="ace-build" content="176577f92e">
+<meta name="ace-build" content="3dc806b2c4">
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.10.18">
@@ -51,8 +51,8 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css?v=b85bc7c3" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js?v=e2b09c06"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css?v=886da841" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-bc842b7bf88775460039cac811469bcd.min.css?v=bc842b7b" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-85d79cf8ba3ba7504daa50933074df32.min.css?v=85d79cf8" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-8fbbff4843b0148fdefcafaf01da8be0.min.css?v=8fbbff48" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-bf17d36b33394011736100fe8478d338.min.css?v=bf17d36b" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -92,7 +92,7 @@ ul.task-list li input[type="checkbox"] {
     const options = {
       valueNames: ['listing-title','listing-ace-id','listing-impact','listing-violations',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-project","listing-website","listing-format","listing-engines","listing-language","listing-number-sections","listing-google-scholar","listing-bibliography","listing-csl","listing-fig-pos","listing-execute","listing-comments","listing-link-citations","listing-appendix-cite-as","listing-Journal","listing-license","listing-title","listing-subtitle","listing-ace-id","listing-date","listing-date-modified","listing-doi","listing-concept-doi","listing-audited","listing-impact","listing-description","listing-highlights","listing-population","listing-treatment","listing-outcome","listing-design","listing-categories","listing-violations","listing-recommendation","listing-citation","listing-abstract","listing-author","listing-path","listing-outputHref","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-draft","listing-nocite","listing-cites"],
+      searchColumns: ["listing-project","listing-website","listing-format","listing-engines","listing-language","listing-number-sections","listing-google-scholar","listing-bibliography","listing-csl","listing-fig-pos","listing-execute","listing-comments","listing-link-citations","listing-appendix-cite-as","listing-Journal","listing-author-titles","listing-license","listing-title","listing-subtitle","listing-ace-id","listing-date","listing-date-modified","listing-doi","listing-concept-doi","listing-audited","listing-impact","listing-description","listing-highlights","listing-population","listing-treatment","listing-outcome","listing-design","listing-categories","listing-violations","listing-recommendation","listing-citation","listing-abstract","listing-author","listing-path","listing-outputHref","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-draft","listing-nocite","listing-cites","listing-resources"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -120,7 +120,7 @@ ul.task-list li input[type="checkbox"] {
     const options = {
       valueNames: ['listing-title','listing-subtitle','listing-abstract','listing-categories','listing-date','listing-date-modified','listing-ace-id','listing-doi','listing-concept-doi','listing-impact','listing-violations','listing-recommendation','listing-population','listing-treatment','listing-outcome','listing-design',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-project","listing-website","listing-format","listing-engines","listing-language","listing-number-sections","listing-google-scholar","listing-bibliography","listing-csl","listing-fig-pos","listing-execute","listing-comments","listing-link-citations","listing-appendix-cite-as","listing-Journal","listing-license","listing-title","listing-subtitle","listing-ace-id","listing-date","listing-date-modified","listing-doi","listing-concept-doi","listing-audited","listing-impact","listing-description","listing-highlights","listing-population","listing-treatment","listing-outcome","listing-design","listing-categories","listing-violations","listing-recommendation","listing-citation","listing-abstract","listing-author","listing-path","listing-outputHref","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-draft","listing-nocite","listing-cites"],
+      searchColumns: ["listing-project","listing-website","listing-format","listing-engines","listing-language","listing-number-sections","listing-google-scholar","listing-bibliography","listing-csl","listing-fig-pos","listing-execute","listing-comments","listing-link-citations","listing-appendix-cite-as","listing-Journal","listing-author-titles","listing-license","listing-title","listing-subtitle","listing-ace-id","listing-date","listing-date-modified","listing-doi","listing-concept-doi","listing-audited","listing-impact","listing-description","listing-highlights","listing-population","listing-treatment","listing-outcome","listing-design","listing-categories","listing-violations","listing-recommendation","listing-citation","listing-abstract","listing-author","listing-path","listing-outputHref","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-draft","listing-nocite","listing-cites","listing-resources"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -137,23 +137,33 @@ ul.task-list li input[type="checkbox"] {
     }
   })
   </script>
-<!-- Fonts, requested straight from the page head rather than through an
-     @import inside styles.css, so the browser starts fetching them at
-     once. Rubik Glitch (the ACE wordmark) uses display=block: the mark
-     stays invisible for the moment it takes to arrive instead of
-     flashing as plain letters. -->
+<!-- Links to other sites (journals, DOIs) are told only that the
+     visitor came from this site, never which page. Current browsers
+     already do this; the tag makes older ones do the same. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 // Freshness check. GitHub Pages lets a browser reuse a page for up to
 // 10 minutes, so right after a publish someone could still be shown
 // the previous version. Every page carries its own build stamp
 // (scripts/build_stamp.py); this asks for the published stamps,
 // skipping every cache, and if this copy is out of date it fetches
-// the current page and reloads. Tried once per new version, so it can
-// never loop; does nothing offline or when the list is unavailable.
+// the current page and reloads.
+// It can never loop or leave the page blank: it is tried once per new
+// version (and not at all when the browser refuses session storage,
+// because then "once" cannot be remembered), the page is hidden for
+// at most 2.5 seconds, and if the current page cannot be fetched in
+// that time the copy already here is shown as it is.
 (function () {
+  var root = document.documentElement;
   function check() {
     var m = document.querySelector('meta[name="ace-build"]');
     if (!m || !window.fetch || location.protocol === "file:") return;
+    var store;
+    try {
+      store = window.sessionStorage;
+      store.setItem("ace-fresh-test", "1");
+      store.removeItem("ace-fresh-test");
+    } catch (e) { return; }
     var path = decodeURIComponent(location.pathname).replace(/^\//, "");
     if (path === "" || path.slice(-1) === "/") path += "index.html";
     fetch("/version.json?t=" + Date.now(), { cache: "no-store" })
@@ -163,24 +173,45 @@ ul.task-list li input[type="checkbox"] {
         if (!live || live === m.content) return;
         var key = "ace-fresh:" + path;
         try {
-          if (sessionStorage.getItem(key) === live) return;
-          sessionStorage.setItem(key, live);
-        } catch (e) {}
-        document.documentElement.style.visibility = "hidden";
-        var go = function () { location.reload(); };
-        fetch(location.href, { cache: "reload" }).then(go, go);
+          if (store.getItem(key) === live) return;
+          store.setItem(key, live);
+        } catch (e) { return; }
+        var settled = false;
+        var ctrl = window.AbortController ? new AbortController() : null;
+        function show() {
+          if (settled) return;
+          settled = true;
+          clearTimeout(limit);
+          root.style.visibility = "";
+          if (ctrl) ctrl.abort();
+        }
+        var limit = setTimeout(show, 2500);
+        root.style.visibility = "hidden";
+        fetch(location.href, { cache: "reload", signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) {
+            if (settled) return;
+            if (!r.ok) { show(); return; }
+            settled = true;
+            clearTimeout(limit);
+            location.reload();
+          }, show);
       })
       .catch(function () {});
   }
   check();
   // also when the browser restores a page from its back/forward memory
-  window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { root.style.visibility = ""; check(); }
+  });
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&amp;family=Roboto+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Glitch&amp;display=block">
+<!-- Fonts come from this site (fonts/ace-fonts.css), not from Google
+     Fonts: a stylesheet on another host holds the whole page back
+     until that host answers, so a slow or blocked connection to it
+     left visitors with a blank page. The wordmark font is preloaded
+     so it is ready by the time the navbar is drawn. -->
+<link rel="preload" href="./fonts/rubik-glitch-latin-400-normal.woff2?v=e37fe898" as="font" type="font/woff2" crossorigin="">
+<link rel="stylesheet" href="./fonts/ace-fonts.css?v=10ed7f38">
 
 
 <link rel="stylesheet" href="styles.css?v=85ebdaf7">
@@ -474,7 +505,7 @@ ul.task-list li input[type="checkbox"] {
       <div class="ace-hero-badges">
         <a class="ace-ui ace-badge" href="https://github.com/matthewbjane/audit-clinical-evidence">GitHub</a>
         <a class="ace-ui ace-badge" href="mailto:contact@auditclinicalevidence.org">Contact</a>
-        <a class="ace-ui ace-badge" href="handbook.pdf?v=14a5b1bf">ACE Handbook</a>
+        <a class="ace-ui ace-badge" href="handbook.pdf?v=9f6a252c">ACE Handbook</a>
       </div>
     </div>
   </div>
@@ -484,26 +515,26 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="ace-wrap">
   <div class="ace-home-head">
-    <div><span class="ace-eyebrow">The record so far</span><h2 class="ace-home-h2">What three audits found</h2></div>
+    <div><span class="ace-eyebrow">The record so far</span><h2 class="ace-home-h2">What four audits found</h2></div>
     <p>Totals across every published report. They update with each new report and each new version.</p>
   </div>
   <div class="ace-totals">
     
       <div class="ace-total">
         <span class="ace-total-key">ACE-RIV</span>
-        <span class="ace-total-num" data-v="163">163</span>
+        <span class="ace-total-num" data-v="182">182</span>
         <span class="ace-total-what">Research integrity violations documented</span>
       </div>
     
       <div class="ace-total">
         <span class="ace-total-key">Infected</span>
-        <span class="ace-total-num" data-v="556">556</span>
+        <span class="ace-total-num" data-v="577">577</span>
         <span class="ace-total-what">Articles that cite the audited work</span>
       </div>
     
       <div class="ace-total">
         <span class="ace-total-key">Infected</span>
-        <span class="ace-total-num" data-v="104">104</span>
+        <span class="ace-total-num" data-v="108">108</span>
         <span class="ace-total-what">Systematic reviews built on it</span>
       </div>
     
@@ -514,7 +545,7 @@ ul.task-list li input[type="checkbox"] {
       </div>
     
   </div>
-  <p class="ace-totals-note">Citation counts from OpenAlex, retrieved December 29, 2026. Integrity violations are counted under ACE-RIV.</p>
+  <p class="ace-totals-note">Citation counts from OpenAlex, retrieved January 1, 2027. Integrity violations are counted under ACE-RIV.</p>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
@@ -529,7 +560,95 @@ ul.task-list li input[type="checkbox"] {
 
   
 
-  <article class="ace-report-card" data-index="0" data-categories="Cervical Cancer,Radiotherapy,Survival,Observational">
+  <article class="ace-report-card" data-index="0" data-categories="Colon Cancer,Surgery,Survival,Observational">
+
+    <div class="ace-report-card-main">
+
+      <div class="ace-report-card-topline">
+        <div class="ace-report-card-ids">
+          
+            <span class="ace-report-id listing-ace-id">ACE2027001</span>
+          
+          
+          
+        </div>
+      </div>
+
+      <h2 class="ace-report-title listing-title">
+        <a href="./reports/ACE2027001/index.html">Audit of Xia et al. (2014)</a>
+      </h2>
+
+      
+        <p class="ace-report-subtitle listing-subtitle">Seemingly duplicated data in a study of complications and survival after laparoscopic surgery for colon cancer</p>
+      
+
+      
+      
+        <div class="ace-report-categories listing-categories">
+          
+            <span class="ace-report-category" data-facet="population">Colon Cancer</span>
+          
+            <span class="ace-report-category" data-facet="treatment">Surgery</span>
+          
+            <span class="ace-report-category" data-facet="outcome">Survival</span>
+          
+            <span class="ace-report-category" data-facet="design">Observational</span>
+          
+        </div>
+      
+
+      
+      
+        <div class="ace-report-stats">
+          
+            <span class="ace-report-stat ace-report-stat-riv"><b>19</b> integrity violations</span>
+          
+          
+            <span class="ace-report-stat ace-report-impact listing-impact" title="OpenAlex, retrieved 2027-01-01">
+              <span class="ace-report-impact-label">Infected</span>
+              <span><b>21</b> articles</span>
+              <span><b>4</b> reviews</span>
+              <span><b>0</b> guidelines</span>
+            </span>
+          
+        </div>
+      
+
+      
+      
+        <details class="ace-listing-abstract">
+          <summary>Abstract</summary>
+          <div class="ace-listing-abstract-content listing-abstract">
+            This report audits a study by Xia et al. of postoperative complications and survival in 224 patients who had laparoscopic surgery for colon cancer. The article concludes that complications worsen overall and relapse-free survival. The authors published their data file with the article. Each of the 224 rows in the file appears to be duplicated. It has the same values as one other row in 23 columns, including the date of surgery, operation time, blood loss, and the surgeon's written notes. The duplicated values include rare events. For example, two rows describe an 83-year-old woman who was operated on again the same day for bleeding from the same small artery. It is virtually impossible for 224 different patients to produce this pattern. The apparent duplicates suggest that the file describes 112 patients. Yet the duplicate rows disagree on survival in 17 of 112 pairs, including 13 in which one row records a death and the other does not. They also disagree on relapse, cancer substage, complications, and height. The file reproduces every estimate in the regression table of the article to three decimals, so all 224 rows were analyzed as different patients. Additionally, 71 rows report longer follow-up than the dates of surgery allow. In 30 of them, the patient is recorded as alive after the article was published. In total, this audit identifies 19 instances of Research Integrity Violations across four categories. Because the duplicate rows give conflicting outcomes and the correct outcomes can not be recovered from the file, we recommend retraction.
+          </div>
+        </details>
+      
+
+      <div class="ace-report-card-foot">
+        <!-- Every slot is always drawn, so a missing value leaves a gap
+             rather than letting the next item slide into its place. -->
+        <div class="ace-report-meta ace-date-bar">
+          <div><span class="ace-date-key">Published</span><span class="ace-date-value listing-date">Jan 2, 2027</span></div>
+          <div><span class="ace-date-key">Updated</span><span class="ace-date-value listing-date-modified">Jan 2, 2027</span></div>
+        </div>
+
+        <div class="ace-report-card-actions">
+          <a class="ace-pdf-button" href="./reports/ACE2027001/index.html">Read online</a>
+          
+            <a class="ace-pdf-button" href="reports/ACE2027001/ACE2027001.pdf?v=a83bab73" target="_blank">PDF</a>
+          
+        </div>
+
+        
+      </div>
+
+    </div>
+
+  </article>
+
+  
+
+  <article class="ace-report-card" data-index="1" data-categories="Cervical Cancer,Radiotherapy,Survival,Observational">
 
     <div class="ace-report-card-main">
 
@@ -606,104 +725,12 @@ ul.task-list li input[type="checkbox"] {
         <div class="ace-report-card-actions">
           <a class="ace-pdf-button" href="./reports/ACE2026003/index.html">Read online</a>
           
-            <a class="ace-pdf-button" href="reports/ACE2026003/ACE2026003.pdf?v=a00d33a4" target="_blank">PDF</a>
+            <a class="ace-pdf-button" href="reports/ACE2026003/ACE2026003.pdf?v=14b9f03c" target="_blank">PDF</a>
           
         </div>
 
         
           <div class="ace-report-card-rec"><span class="ace-report-rec ace-report-rec-correction">Correction recommended</span></div>
-        
-      </div>
-
-    </div>
-
-  </article>
-
-  
-
-  <article class="ace-report-card" data-index="1" data-categories="Older Adults,Exercise,Depression,RCT">
-
-    <div class="ace-report-card-main">
-
-      <div class="ace-report-card-topline">
-        <div class="ace-report-card-ids">
-          
-            <span class="ace-report-id listing-ace-id">ACE2026002</span>
-          
-          
-          
-            <a class="ace-doi-link listing-doi" href="https://doi.org/10.5281/zenodo.23331178" target="_blank" rel="noopener" title="Open the archived record, newest version (opens in a new tab)">10.5281/zenodo.23331178</a>
-          
-        </div>
-      </div>
-
-      <h2 class="ace-report-title listing-title">
-        <a href="./reports/ACE2026002/index.html">Audit of Singh et al. (1997)</a>
-      </h2>
-
-      
-        <p class="ace-report-subtitle listing-subtitle">A randomized controlled trial of progressive resistance training in depressed elders</p>
-      
-
-      
-      
-        <div class="ace-report-categories listing-categories">
-          
-            <span class="ace-report-category" data-facet="population">Older Adults</span>
-          
-            <span class="ace-report-category" data-facet="treatment">Exercise</span>
-          
-            <span class="ace-report-category" data-facet="outcome">Depression</span>
-          
-            <span class="ace-report-category" data-facet="design">RCT</span>
-          
-        </div>
-      
-
-      
-      
-        <div class="ace-report-stats">
-          
-            <span class="ace-report-stat ace-report-stat-riv"><b>110</b> integrity violations</span>
-          
-          
-            <span class="ace-report-stat ace-report-impact listing-impact" title="OpenAlex, retrieved 2026-09-20">
-              <span class="ace-report-impact-label">Infected</span>
-              <span><b>440</b> articles</span>
-              <span><b>77</b> reviews</span>
-              <span><b>4</b> guidelines</span>
-            </span>
-          
-        </div>
-      
-
-      
-      
-        <details class="ace-listing-abstract">
-          <summary>Abstract</summary>
-          <div class="ace-listing-abstract-content listing-abstract">
-            This report audits a randomized controlled trial by Singh, Clements, and Fiatarone that compared 10 weeks of progressive resistance training with an attention control condition in 32 community-dwelling adults aged 60 and over with major depression, minor depression, or dysthymia. Every table in the article labels the values reported in parentheses as standard deviations, yet the Methods state that they are standard errors. The article's test statistic values support the Methods (i.e., the parenthetical values are standard errors). The reported age ranges are impossible under the reported standard deviations. Additionally, the depression subgroup means in Table 4 are impossible under the whole-group standard deviations in Table 3. The largest post-test standardized mean difference that the article can support on any depression outcome is −0.72. We located 24 meta-analyses that report a study-level effect size for this trial. Of these, 19 meta-analyses assign @singh1997 a value larger than any possibly correct extraction of the effect size. The median assigned value is −2.74 and the largest is −5.04. Four report exactly −1.75, which is due to meta-analysts treating the parenthetical values of the BDI scores as standard deviations. One of these meta-analyses is a Cochrane review. Furthermore, five of the 10 categorical baseline p values can not be reproduced by any standard test of the reported contingency table cells. Later in the paper there is a reported subgroup mean that is impossible given its sample size. In total, this audit identifies 110 instances of Research Integrity Violations across two categories. Due to the pervasive contamination the misreporting has had on the evidence syntheses in this field, we recommend retraction.
-          </div>
-        </details>
-      
-
-      <div class="ace-report-card-foot">
-        <!-- Every slot is always drawn, so a missing value leaves a gap
-             rather than letting the next item slide into its place. -->
-        <div class="ace-report-meta ace-date-bar">
-          <div><span class="ace-date-key">Published</span><span class="ace-date-value listing-date">Oct 12, 2026</span></div>
-          <div><span class="ace-date-key">Updated</span><span class="ace-date-value listing-date-modified">Oct 12, 2026</span></div>
-        </div>
-
-        <div class="ace-report-card-actions">
-          <a class="ace-pdf-button" href="./reports/ACE2026002/index.html">Read online</a>
-          
-            <a class="ace-pdf-button" href="reports/ACE2026002/ACE2026002.pdf?v=c8b8c11d" target="_blank">PDF</a>
-          
-        </div>
-
-        
-          <div class="ace-report-card-rec"><span class="ace-report-rec ace-report-rec-retraction">Retraction recommended</span></div>
         
       </div>
 
@@ -739,8 +766,8 @@ ul.task-list li input[type="checkbox"] {
   <div><span class="ace-eyebrow">ACE-RIV v1.2</span><h2 class="ace-home-h2">The ACE Taxonomy of Research Integrity Violations</h2></div>
   <p>Every finding in every report maps to a numbered category. Select one to see it. Badges count the instances documented so far.</p>
 </div>
-<div class="ace-riv-grid" id="ace-riv-grid"><div class="ace-riv-row"><span class="ace-riv-row-title"><b>1</b>Authorship and Publication</span><div class="ace-riv-cells"><button type="button" class="ace-rc" data-riv="1.1" data-name="Guest, Honorary, or Gift Authorship" data-count="0" aria-label="RIV 1.1: Guest, Honorary, or Gift Authorship">1.1</button><button type="button" class="ace-rc" data-riv="1.2" data-name="Ghost Authorship" data-count="0" aria-label="RIV 1.2: Ghost Authorship">1.2</button><button type="button" class="ace-rc is-found" data-riv="1.3" data-name="Authorship for Sale and Paper Mill Activity" data-count="3" aria-label="RIV 1.3: Authorship for Sale and Paper Mill Activity">1.3<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc" data-riv="1.4" data-name="Plagiarism" data-count="0" aria-label="RIV 1.4: Plagiarism">1.4</button><button type="button" class="ace-rc is-found" data-riv="1.5" data-name="Duplicate Publication and Salami Slicing" data-count="2" aria-label="RIV 1.5: Duplicate Publication and Salami Slicing">1.5<span class="ace-rc-count">2</span></button><button type="button" class="ace-rc" data-riv="1.6" data-name="Citation Manipulation" data-count="0" aria-label="RIV 1.6: Citation Manipulation">1.6</button><button type="button" class="ace-rc is-found" data-riv="1.7" data-name="Peer Review Subversion" data-count="1" aria-label="RIV 1.7: Peer Review Subversion">1.7<span class="ace-rc-count">1</span></button><button type="button" class="ace-rc" data-riv="1.8" data-name="Irrelevant Citations and Reference Padding" data-count="0" aria-label="RIV 1.8: Irrelevant Citations and Reference Padding">1.8</button><button type="button" class="ace-rc" data-riv="1.9" data-name="Trial Registration Failures and Outcome Switching" data-count="0" aria-label="RIV 1.9: Trial Registration Failures and Outcome Switching">1.9</button><button type="button" class="ace-rc is-found" data-riv="1.10" data-name="Incompatible Authorship or Contribution Statements" data-count="3" aria-label="RIV 1.10: Incompatible Authorship or Contribution Statements">1.10<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc" data-riv="1.11" data-name="Misrepresentation of Cited Sources" data-count="0" aria-label="RIV 1.11: Misrepresentation of Cited Sources">1.11</button><button type="button" class="ace-rc" data-riv="1.12" data-name="Undisclosed Generated Text" data-count="0" aria-label="RIV 1.12: Undisclosed Generated Text">1.12</button></div></div><div class="ace-riv-row"><span class="ace-riv-row-title"><b>2</b>Statistical and Data Integrity</span><div class="ace-riv-cells"><button type="button" class="ace-rc is-found" data-riv="2.1" data-name="Anomalies and Extreme Values" data-count="2" aria-label="RIV 2.1: Anomalies and Extreme Values">2.1<span class="ace-rc-count">2</span></button><button type="button" class="ace-rc is-found" data-riv="2.2" data-name="Statistical Inconsistencies and Impossible Data Sets" data-count="45" aria-label="RIV 2.2: Statistical Inconsistencies and Impossible Data Sets">2.2<span class="ace-rc-count">45</span></button><button type="button" class="ace-rc is-found" data-riv="2.3" data-name="Selective Reporting, Suppressed Data, and Omitted Methodology" data-count="2" aria-label="RIV 2.3: Selective Reporting, Suppressed Data, and Omitted Methodology">2.3<span class="ace-rc-count">2</span></button><button type="button" class="ace-rc is-found" data-riv="2.4" data-name="Data Miscalculation or Erroneous Reporting" data-count="96" aria-label="RIV 2.4: Data Miscalculation or Erroneous Reporting">2.4<span class="ace-rc-count">96</span></button><button type="button" class="ace-rc" data-riv="2.5" data-name="Image and Figure Manipulation" data-count="0" aria-label="RIV 2.5: Image and Figure Manipulation">2.5</button><button type="button" class="ace-rc" data-riv="2.6" data-name="Data Set Anomalies" data-count="0" aria-label="RIV 2.6: Data Set Anomalies">2.6</button><button type="button" class="ace-rc is-found" data-riv="2.7" data-name="Image and Figure Errors" data-count="1" aria-label="RIV 2.7: Image and Figure Errors">2.7<span class="ace-rc-count">1</span></button><button type="button" class="ace-rc is-found" data-riv="2.8" data-name="Conclusions Unsupported by the Reported Results" data-count="2" aria-label="RIV 2.8: Conclusions Unsupported by the Reported Results">2.8<span class="ace-rc-count">2</span></button></div></div><div class="ace-riv-row"><span class="ace-riv-row-title"><b>3</b>Ethical Oversight and Transparency</span><div class="ace-riv-cells"><button type="button" class="ace-rc" data-riv="3.1" data-name="Failure to Disclose Conflicts of Interest" data-count="0" aria-label="RIV 3.1: Failure to Disclose Conflicts of Interest">3.1</button><button type="button" class="ace-rc" data-riv="3.2" data-name="Bypass of Ethical Oversight" data-count="0" aria-label="RIV 3.2: Bypass of Ethical Oversight">3.2</button><button type="button" class="ace-rc is-found" data-riv="3.3" data-name="Ethics Approval Anomalies" data-count="3" aria-label="RIV 3.3: Ethics Approval Anomalies">3.3<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc" data-riv="3.4" data-name="Implausible Study Timelines" data-count="0" aria-label="RIV 3.4: Implausible Study Timelines">3.4</button><button type="button" class="ace-rc" data-riv="3.5" data-name="False or Unfulfilled Data Availability Statements" data-count="0" aria-label="RIV 3.5: False or Unfulfilled Data Availability Statements">3.5</button></div></div><div class="ace-riv-row"><span class="ace-riv-row-title"><b>4</b>Indicators and Minor Issues</span><div class="ace-riv-cells"><button type="button" class="ace-rc is-found" data-riv="4.1" data-name="Minor Typographical Error" data-count="3" aria-label="RIV 4.1: Minor Typographical Error">4.1<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc" data-riv="4.2" data-name="Indicators of Paper Mill Involvement" data-count="0" aria-label="RIV 4.2: Indicators of Paper Mill Involvement">4.2</button><button type="button" class="ace-rc" data-riv="4.3" data-name="Tortured Phrases and Text Spinners" data-count="0" aria-label="RIV 4.3: Tortured Phrases and Text Spinners">4.3</button></div></div></div>
-<div class="ace-riv-readout" id="ace-riv-readout" aria-live="polite"><span class="ace-riv-readout-key">RIV 2.4</span><span class="ace-riv-readout-name">Data Miscalculation or Erroneous Reporting</span><span class="ace-riv-readout-count">96 instances documented so far</span></div>
+<div class="ace-riv-grid" id="ace-riv-grid"><div class="ace-riv-row"><span class="ace-riv-row-title"><b>1</b>Authorship and Publication</span><div class="ace-riv-cells"><button type="button" class="ace-rc" data-riv="1.1" data-name="Guest, Honorary, or Gift Authorship" data-count="0" aria-label="RIV 1.1: Guest, Honorary, or Gift Authorship">1.1</button><button type="button" class="ace-rc" data-riv="1.2" data-name="Ghost Authorship" data-count="0" aria-label="RIV 1.2: Ghost Authorship">1.2</button><button type="button" class="ace-rc is-found" data-riv="1.3" data-name="Authorship for Sale and Paper Mill Activity" data-count="3" aria-label="RIV 1.3: Authorship for Sale and Paper Mill Activity">1.3<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc" data-riv="1.4" data-name="Plagiarism" data-count="0" aria-label="RIV 1.4: Plagiarism">1.4</button><button type="button" class="ace-rc is-found" data-riv="1.5" data-name="Duplicate Publication and Salami Slicing" data-count="2" aria-label="RIV 1.5: Duplicate Publication and Salami Slicing">1.5<span class="ace-rc-count">2</span></button><button type="button" class="ace-rc" data-riv="1.6" data-name="Citation Manipulation" data-count="0" aria-label="RIV 1.6: Citation Manipulation">1.6</button><button type="button" class="ace-rc is-found" data-riv="1.7" data-name="Peer Review Subversion" data-count="1" aria-label="RIV 1.7: Peer Review Subversion">1.7<span class="ace-rc-count">1</span></button><button type="button" class="ace-rc" data-riv="1.8" data-name="Irrelevant Citations and Reference Padding" data-count="0" aria-label="RIV 1.8: Irrelevant Citations and Reference Padding">1.8</button><button type="button" class="ace-rc" data-riv="1.9" data-name="Trial Registration Failures and Outcome Switching" data-count="0" aria-label="RIV 1.9: Trial Registration Failures and Outcome Switching">1.9</button><button type="button" class="ace-rc is-found" data-riv="1.10" data-name="Incompatible Authorship or Contribution Statements" data-count="3" aria-label="RIV 1.10: Incompatible Authorship or Contribution Statements">1.10<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc" data-riv="1.11" data-name="Misrepresentation of Cited Sources" data-count="0" aria-label="RIV 1.11: Misrepresentation of Cited Sources">1.11</button><button type="button" class="ace-rc" data-riv="1.12" data-name="Undisclosed Generated Text" data-count="0" aria-label="RIV 1.12: Undisclosed Generated Text">1.12</button></div></div><div class="ace-riv-row"><span class="ace-riv-row-title"><b>2</b>Statistical and Data Integrity</span><div class="ace-riv-cells"><button type="button" class="ace-rc is-found" data-riv="2.1" data-name="Anomalies and Extreme Values" data-count="2" aria-label="RIV 2.1: Anomalies and Extreme Values">2.1<span class="ace-rc-count">2</span></button><button type="button" class="ace-rc is-found" data-riv="2.2" data-name="Statistical Inconsistencies and Impossible Data Sets" data-count="45" aria-label="RIV 2.2: Statistical Inconsistencies and Impossible Data Sets">2.2<span class="ace-rc-count">45</span></button><button type="button" class="ace-rc is-found" data-riv="2.3" data-name="Selective Reporting, Suppressed Data, and Omitted Methodology" data-count="2" aria-label="RIV 2.3: Selective Reporting, Suppressed Data, and Omitted Methodology">2.3<span class="ace-rc-count">2</span></button><button type="button" class="ace-rc is-found" data-riv="2.4" data-name="Data Miscalculation or Erroneous Reporting" data-count="106" aria-label="RIV 2.4: Data Miscalculation or Erroneous Reporting">2.4<span class="ace-rc-count">106</span></button><button type="button" class="ace-rc" data-riv="2.5" data-name="Image and Figure Manipulation" data-count="0" aria-label="RIV 2.5: Image and Figure Manipulation">2.5</button><button type="button" class="ace-rc is-found" data-riv="2.6" data-name="Data Set Anomalies" data-count="7" aria-label="RIV 2.6: Data Set Anomalies">2.6<span class="ace-rc-count">7</span></button><button type="button" class="ace-rc is-found" data-riv="2.7" data-name="Image and Figure Errors" data-count="2" aria-label="RIV 2.7: Image and Figure Errors">2.7<span class="ace-rc-count">2</span></button><button type="button" class="ace-rc is-found" data-riv="2.8" data-name="Conclusions Unsupported by the Reported Results" data-count="2" aria-label="RIV 2.8: Conclusions Unsupported by the Reported Results">2.8<span class="ace-rc-count">2</span></button></div></div><div class="ace-riv-row"><span class="ace-riv-row-title"><b>3</b>Ethical Oversight and Transparency</span><div class="ace-riv-cells"><button type="button" class="ace-rc" data-riv="3.1" data-name="Failure to Disclose Conflicts of Interest" data-count="0" aria-label="RIV 3.1: Failure to Disclose Conflicts of Interest">3.1</button><button type="button" class="ace-rc" data-riv="3.2" data-name="Bypass of Ethical Oversight" data-count="0" aria-label="RIV 3.2: Bypass of Ethical Oversight">3.2</button><button type="button" class="ace-rc is-found" data-riv="3.3" data-name="Ethics Approval Anomalies" data-count="3" aria-label="RIV 3.3: Ethics Approval Anomalies">3.3<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc is-found" data-riv="3.4" data-name="Implausible Study Timelines" data-count="1" aria-label="RIV 3.4: Implausible Study Timelines">3.4<span class="ace-rc-count">1</span></button><button type="button" class="ace-rc" data-riv="3.5" data-name="False or Unfulfilled Data Availability Statements" data-count="0" aria-label="RIV 3.5: False or Unfulfilled Data Availability Statements">3.5</button></div></div><div class="ace-riv-row"><span class="ace-riv-row-title"><b>4</b>Indicators and Minor Issues</span><div class="ace-riv-cells"><button type="button" class="ace-rc is-found" data-riv="4.1" data-name="Minor Typographical Error" data-count="3" aria-label="RIV 4.1: Minor Typographical Error">4.1<span class="ace-rc-count">3</span></button><button type="button" class="ace-rc" data-riv="4.2" data-name="Indicators of Paper Mill Involvement" data-count="0" aria-label="RIV 4.2: Indicators of Paper Mill Involvement">4.2</button><button type="button" class="ace-rc" data-riv="4.3" data-name="Tortured Phrases and Text Spinners" data-count="0" aria-label="RIV 4.3: Tortured Phrases and Text Spinners">4.3</button></div></div></div>
+<div class="ace-riv-readout" id="ace-riv-readout" aria-live="polite"><span class="ace-riv-readout-key">RIV 2.4</span><span class="ace-riv-readout-name">Data Miscalculation or Erroneous Reporting</span><span class="ace-riv-readout-count">106 instances documented so far</span></div>
 <div class="ace-riv-legend"><span><i class="is-found"></i>Documented in a published report</span><span><i></i>Not yet documented</span><a class="ace-ui ace-arrow-link" href="riv.html">Read the taxonomy <span aria-hidden="true">→</span></a></div>
 </div></div>
 
@@ -1206,7 +1233,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </footer>
 <!-- GENERATED by scripts/build_categories.py; edit the reports, not this file. -->
-<script>window.aceCategoryFacets = {"Cervical Cancer": "population", "Depression": "outcome", "Exercise": "treatment", "Heart Disease": "population", "Observational": "design", "Older Adults": "population", "RCT": "design", "Radiotherapy": "treatment", "Survival": "outcome"};</script>
+<script>window.aceCategoryFacets = {"Cervical Cancer": "population", "Colon Cancer": "population", "Depression": "outcome", "Exercise": "treatment", "Heart Disease": "population", "Observational": "design", "Older Adults": "population", "RCT": "design", "Radiotherapy": "treatment", "Surgery": "treatment", "Survival": "outcome"};</script>
 <script>
 // Navbar wordmark glitch (styles.css, "WORDMARK HOVER GLITCH"):
 // a burst every 3.8 to 6.4 seconds, at random, like the home page

@@ -1,0 +1,257 @@
+<!doctype html>
+<!-- Source of images/matched-rows-dark.mp4 and matched-rows-light.mp4. Open it in a browser
+     to see the drawing. The videos are screenshots of window.__draw(t) at 25 frames per second
+     for t from 0 to window.__end, on a background of #222222 or #ffffff. -->
+<meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700"><style>body{margin:0;background:#222}.ace-mr{max-width:none!important;width:700px;margin:0!important}</style><style>
+.ace-mr { max-width: 700px; margin: 0 auto; }
+.ace-mr svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.ace-mr text { font-family: Roboto, sans-serif; }
+.ace-mr .mr-num { stroke: none; fill: var(--mr-ink, #fff); font-weight: 700; text-anchor: middle; pointer-events: none; }
+.ace-mr .mr-head { fill: #767676; font-weight: 700; font-size: 17px; text-anchor: middle; }
+.ace-mr .mr-line { fill: none; stroke-width: 1.4; opacity: .75; pointer-events: none; }
+.ace-mr .mr-cell { cursor: pointer; }
+.ace-mr .mr-sheet { pointer-events: none; }
+.ace-mr .mr-sheet text { fill: #222; text-anchor: middle; }
+.ace-mr .mr-sheet text.cjk { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+.ace-mr .mr-sheet .hd { fill: #e6e8ea; stroke: #b4babf; }
+.ace-mr .mr-sheet .hd-t { fill: #555; }
+.ace-mr .mr-sheet .cl { fill: #fff; stroke: #d5d9dc; stroke-width: .8; }
+.ace-mr .mr-sheet .title { font-weight: 700; }
+.ace-mr.mr-picked .mr-cell, .ace-mr.mr-picked .mr-line { opacity: .16; }
+.ace-mr.mr-picked .mr-cell.on { opacity: 1; }
+.ace-mr.mr-picked .mr-line.on { opacity: 1; stroke-width: 2.6; }
+.ace-mr .mr-bar { display: flex; align-items: center; gap: .6rem; margin: 0 0 .3rem; min-height: 3.2rem;
+  position: sticky; top: var(--mr-top, 0px); z-index: 2; background: var(--bs-body-bg, transparent); }
+.ace-mr .mr-step { flex: 1; color: #767676; font-size: .92rem; line-height: 1.35; text-align: left; }
+.ace-mr button { border: 1px solid #767676; background: none; color: inherit; border-radius: 4px;
+  padding: .2rem .7rem; font-size: .88rem; white-space: nowrap; }
+.ace-mr button:hover { border-color: #0e9cb0; color: #0e9cb0; }
+.ace-mr button:focus-visible { outline: 2px solid #0e9cb0; outline-offset: 2px; }
+</style>
+<div class="ace-mr" id="ace-matched-rows">
+  <div class="mr-bar">
+    <div class="mr-step">This figure is an animation and needs JavaScript. The PDF contains a still version.</div>
+    <button type="button" class="mr-pause" hidden="">Pause</button>
+    <button type="button" class="mr-replay" hidden="">Replay</button>
+  </div>
+  <svg viewbox="0 0 700 1040" role="img" aria-label="The 224 rows of the data file are shown as a spreadsheet and then reduced to one column of patient numbers. The second half moves beside the first half and its rows are then rearranged so that every row lies across from the row it matches."></svg>
+</div>
+<script>
+(function () {
+  // match[i] is the patient in the second half that matches patient i + 1,
+  // block[i] is the block (0 to 4) the pair belongs to. Filled in by the report.
+  // sheet holds the spreadsheet columns that are shown at the start, one list for each row.
+  var match = [162,163,164,165,166,167,168,169,170,171,172,173,174,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,159,160,161], block = [0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4], sheet = [["62","Male","Jan 2009","165","60","直径35mm，未穿透浆膜…","T2","10","7"],["78","Female","Jan 2009","150","50","直径4cm，绕肠管一圈，…","T4","8","13"],["70","Male","Feb 2009","95","60","直径6cm，穿透浆膜，无…","T4","25","8"],["66","Female","Feb 2009","90","100","直径4cm，绕肠1/3圈…","T2","5","9"],["53","Female","Feb 2009","125","100","直径3cm，侵及浆膜层，…","T4","3","8"],["83","Male","Feb 2009","185","200","直径5cm，绕肠一圈，穿…","T4","16","12"],["71","Male","Feb 2009","140","100","直径8*6*2，未浆膜，…","T4","20","13"],["58","Female","Mar 2009","95","100","乙状结肠中段，2*3cm…","T4","14","7"],["67","Male","Mar 2009","120","100","直径5cm，整圈，肠腔狭…","T4","21","12"],["62","Female","Apr 2009","90","100","直径4cm，绕肠1/2圈…","T4","11","7"],["78","Male","Apr 2009","145","100","直径3cm，为穿透浆膜，…","T1","12","9"],["78","Female","Apr 2009","165","50","直径7.5cm，绕肠管一…","T2","14","31"],["64","Female","Apr 2009","130","50","8*7.5cm，绕肠管一…","T4","21","11"],["77","Female","Apr 2009","195","700","距腹膜返折12cm，直径…","T4","5","11"],["57","Male","Apr 2009","145","60","菜花状，4cm，绕肠管一…","T4","4","10"],["80","Male","May 2009","150","100","菜花状，穿透浆膜，可及淋…","T4","18","9"],["54","Female","May 2009","110","50","直径6cm，占肠腔3/4…","T4","7","7"],["86","Male","May 2009","210","50","绕肠管一周，穿透浆膜，淋…","T4","12","13"],["64","Female","May 2009","90","60","穿透浆膜，绕2/3圈，系…","T4","16","11"],["82","Male","Jun 2009","140","100","距肛缘15cm绒毛状管状…","T1","6","7"],["69","Female","May 2009","125","100","距肛缘25cm隆起溃疡，…","T4","9","/"],["76","Female","Jun 2009","90","50","占肠腔1/3圈，无浆膜，","T1","11","13"],["88","Male","Jun 2009","120","50","绕肠管1/3圈，穿透浆膜…","T4","11","8"],["76","Male","Jul 2009","210","60","息肉，无穿透浆膜","T1","13","12"],["86","Male","Jul 2009","110","100","距肛缘15cm肿瘤，绕肠…","T4","7","11"],["77","Male","Jul 2009","160","600","绕肠管1/6圈，无浆膜，","T1","5","18"],["83","Female","Jul 2009","150","100","穿透浆膜。","T4","14","9"],["57","Female","Jul 2009","180","50","升结肠肿瘤，无浆膜。降结…","T4","43","6"],["57","Male","Jul 2009","85","60","菜花状，绕肠管一圈。穿透…","T4","11","29"],["70","Female","Jul 2009","275","60","左半结肠多发息肉","T1","1","12"],["65","Male","Jun 2009","95","200","乙状结肠上段肿瘤，未穿透…","T1","4","7"],["83","Male","Aug 2009","240","50","无浆膜，无淋巴结肿大。","T1","1","13"],["49","Male","Aug 2009","115","100","乙状结肠中段肿瘤，直径3…","T1","8","5"],["80","Male","Aug 2009","120","50","盲肠肿瘤，穿透浆膜，与周…","T4","15","9"],["48","Female","Aug 2009","115","100","无殊。","T4","15","7"],["76","Male","Aug 2009","195","200","占肠腔一周，肠腔狭窄。穿…","T4","25","11"],["64","Female","Aug 2009","120","200","占肠腔3/4圈，肠腔明显…","T4","5","6"],["66","Female","Sep 2009","115","100","菜花状，穿透浆膜，系膜淋…","T4","5","20"],["82","Female","Sep 2009","135","200","占整个肠圈，穿透浆膜并破…","T4","32","13"],["78","Male","Sep 2009","115","100","菜花状，绕肠管一周，穿透…","T4","7","8"],["62","Male","Oct 2009","170","100","肝曲肿瘤，穿透浆膜，绕肠…","T4","19","7"],["83","Female","Oct 2009","100","20","穿透浆膜，绕肠一周，系膜…","T4","32","11"],["44","Female","Nov 2009","185","100","菜花样，穿透浆膜至肠管不…","T4","23","30"],["64","Female","Oct 2009","100","20","绕肠管1/2圈，无浆膜。","T4","14","8"],["77","Female","Nov 2009","130","300","穿透浆膜，浸润末端回肠。…","T4","16","9"],["50","Female","Nov 2009","90","60","中段肿瘤，绕肠管2/3圈…","T4","16","11"],["86","Male","Nov 2009","95","60","上段肿瘤，绕肠管3/4圈…","T2","8","10"],["77","Female","Dec 2009","160","100","占整个肠腔，穿透浆膜，淋…","T2","30","6"],["64","Male","Dec 2009","130","60","穿透浆膜，绕肠一周，系膜…","T4","17","7"],["50","Female","Jan 2008","130","150","穿透浆膜，与右侧腹膜粘连…","T4","6","11"],["55","Male","Jan 2008","95","150","乙直结肠交界处，距肛缘1…","T2","8","19"],["74","Female","Jan 2008","90","50","绕肠管1/3圈，无浆膜浸…","T4","7","7"],["75","Female","Feb 2008","120","100","穿透浆膜，绕肠一圈，与侧…","T4","6","27"],["61","Female","Feb 2008","100","60","绕肠管一周，穿透浆膜，系…","T4","13","7"],["74","Male","Feb 2008","115","100","穿透浆膜，绕肠2/3圈，","T2","22","30"],["77","Male","Mar 2008","105","30","系膜淋巴结肿大","T4","8","12"],["60","Female","Mar 2008","160","100","绕肠管1/3圈，穿透浆膜…","T4","8","10"],["69","Male","Feb 2008","110","100","穿透浆膜，绕肠1/3圈，…","T4","11","7"],["56","Female","Mar 2008","135","100","回盲部，无浆膜。","T1","11","8"],["60","Male","Apr 2008","165","60","绕肠一圈，穿透浆膜","T4","14","10"],["77","Female","Apr 2008","115","60","绕肠管半圈，穿透浆膜与左…","T4","13","11"],["51","Female","Apr 2008","80","60","肝曲肿瘤，穿透浆膜，系膜…","T4","34","6"],["67","Female","Apr 2008","160","60","绕肠管一周，穿透浆膜，与…","T4","13","10"],["62","Male","Apr 2008","105","60","绕肠管一周，穿透浆膜，系…","T4","8","7"],["53","Female","May 2008","140","100","肝曲肿瘤，穿透浆膜，系膜…","T4","35","7"],["77","Male","May 2008","190","60","距肛缘15cm，绕肠管1…","T1","12","16"],["59","Female","Apr 2008","90","60","绕肠管一圈，穿透浆膜，系…","T4","4","6"],["64","Male","Apr 2008","90","60","绕肠一圈，穿透浆膜，系膜…","T4","8","7"],["52","Female","May 2008","130","100","中下段，累及浆膜层，侵及…","T4","18","9"],["62","Female","May 2008","90","60","无浆膜，无肿大。","T1","12","9"],["77","Female","Jun 2008","80","100","绕肠管1/2圈，无浆膜，…","T4","9","20"],["80","Male","Jun 2008","115","200","中段肿瘤，距肛缘20cm…","T4","10","18"],["79","Male","Jun 2008","100","60","肝曲肿瘤，穿透浆膜。","T4","13","13"],["77","Male","Jun 2008","100","60","穿透浆膜，与腹壁、小肠系…","T4","14","13"],["55","Male","Jun 2008","135","60","绕肠管一周，穿透浆膜，系…","T4","9","7"],["64","Female","Jul 2008","125","100","穿透浆膜，系膜淋巴结无肿…","T4","14","18"],["78","Female","Jul 2008","80","60","无浆膜。","T4","25","9"],["76","Female","Aug 2008","130","150","升结肠肝曲肿瘤，穿透浆膜…","T4","18","9"],["80","Female","Aug 2008","130","60","穿透浆膜，侵及右肾包膜，…","T4","25","8"],["61","Male","Aug 2008","135","60","中段肿瘤，穿透浆膜与膀胱…","T4","28","13"],["66","Female","Sep 2008","120","300","中段肿瘤，距肛缘50cm…","T4","5","11"],["80","Female","Sep 2008","125","50","肝曲肿瘤，穿透浆膜，","T4","22","7"],["73","Male","Sep 2008","190","60","穿透浆膜，绕肠管一周，系…","T4","39","11"],["62","Male","Sep 2008","105","60","绕肠管一圈，穿透浆膜。","T4","8","9"],["79","Male","Sep 2008","165","100","穿透浆膜，系膜淋巴结无肿…","T4","6","10"],["52","Male","Oct 2008","170","60","中段肿瘤，无浆膜，无淋巴…","T2","6","5"],["73","Male","Nov 2008","105","100","穿透浆膜，系膜淋巴结肿大…","T4","17","35"],["79","Male","Oct 2008","130","60","绕肠管一圈，穿透浆膜，系…","T4","6","30"],["65","Female","Nov 2008","105","100","绕肠管一圈，穿透浆膜，系…","T4","9","8"],["68","Female","Nov 2008","130","100","绕肠管2/3圈，穿透浆膜…","T4","8","7"],["75","Male","Nov 2008","195","60","穿透浆膜，与左腹壁粘连，…","T1","8","9"],["72","Female","Nov 2008","165","60","无","T4","10","7"],["74","Female","Nov 2008","170","100","穿透浆膜，绕肠管4/5圈…","T4","6","10"],["75","Male","Nov 2008","170","60","与小肠粘连侵犯","T4","6","14"],["84","Male","Dec 2008","180","100","绕肠一圈，穿透浆膜，系膜…","T4","8","35"],["70","Female","Nov 2008","145","100","穿透浆膜，侵犯左侧侧腹壁…","T4","18","15"],["73","Male","Dec 2008","95","60","肝曲肿瘤，穿透浆膜。","T4","36","17"],["68","Male","Dec 2008","165","100","穿透浆膜，与右侧腹壁浸润…","T4","9","14"],["78","Male","Jan 2010","175","50","绕肠管1/3圈，穿透浆膜…","T4","7","9"],["66","Female","Jan 2010","145","100","无","T4","6","7"],["87","Male","Jan 2010","160","50","绕肠管1/3圈，穿透浆膜…","T4","2","12"],["53","Female","Jan 2010","150","100","穿透浆膜","T4","12","6"],["83","Female","Feb 2010","125","150","绕肠管一圈，穿透浆膜，系…","T2","32","20"],["81","Male","Feb 2010","145","100","穿透浆膜，系膜淋巴结肿大","T4","15","10"],["67","Female","Feb 2010","145","60","无","T1","1","7"],["77","Female","Apr 2010","180","60","穿透浆膜，绕肠一圈，系膜…","T2","14","10"],["50","Male","May 2010","125","60","绕肠管一圈，穿透浆膜，系…","T4","19","7"],["76","Female","Jun 2010","205","60","穿透浆膜，绕肠一圈，与侧…","T1","26","10"],["60","Female","Jun 2010","125","100","系膜淋巴结肿大","T2","9","43"],["67","Male","Jun 2010","135","60","绕肠管一圈，穿透浆膜，系…","T4","16","9"],["74","Male","Jun 2010","140","60","绕肠管2/3圈，穿透浆膜…","T4","26","8"],["62","Female","Jul 2010","150","50","绕肠管一圈。穿透浆膜，系…","T2","9","34"],["66","Female","Sep 2009","115","100","菜花状，穿透浆膜，系膜淋…","T4","5","20"],["82","Female","Sep 2009","135","200","占整个肠圈，穿透浆膜并破…","T4","32","13"],["78","Male","Sep 2009","115","100","菜花状，绕肠管一周，穿透…","T4","7","8"],["62","Male","Oct 2009","170","100","肝曲肿瘤，穿透浆膜，绕肠…","T4","19","7"],["83","Female","Oct 2009","100","20","穿透浆膜，绕肠一周，系膜…","T4","32","11"],["44","Female","Nov 2009","185","100","菜花样，穿透浆膜至肠管不…","T4","23","30"],["64","Female","Oct 2009","100","20","绕肠管1/2圈，无浆膜。","T4","14","8"],["77","Female","Nov 2009","130","300","穿透浆膜，浸润末端回肠。…","T4","16","9"],["50","Female","Nov 2009","90","60","中段肿瘤，绕肠管2/3圈…","T4","16","11"],["86","Male","Nov 2009","95","60","上段肿瘤，绕肠管3/4圈…","T2","8","10"],["77","Female","Dec 2009","160","100","占整个肠腔，穿透浆膜，淋…","T2","30","6"],["64","Male","Dec 2009","130","60","穿透浆膜，绕肠一周，系膜…","T4","17","7"],["50","Female","Jan 2008","130","150","穿透浆膜，与右侧腹膜粘连…","T4","6","11"],["55","Male","Jan 2008","95","150","乙直结肠交界处，距肛缘1…","T2","8","19"],["74","Female","Jan 2008","90","50","绕肠管1/3圈，无浆膜浸…","T4","7","7"],["75","Female","Feb 2008","120","100","穿透浆膜，绕肠一圈，与侧…","T4","6","27"],["61","Female","Feb 2008","100","60","绕肠管一周，穿透浆膜，系…","T4","13","7"],["74","Male","Feb 2008","115","100","穿透浆膜，绕肠2/3圈，","T2","22","30"],["77","Male","Mar 2008","105","30","系膜淋巴结肿大","T4","8","12"],["60","Female","Mar 2008","160","100","绕肠管1/3圈，穿透浆膜…","T4","8","10"],["69","Male","Feb 2008","110","100","穿透浆膜，绕肠1/3圈，…","T4","11","7"],["56","Female","Mar 2008","135","100","回盲部，无浆膜。","T1","11","8"],["60","Male","Apr 2008","165","60","绕肠一圈，穿透浆膜","T4","14","10"],["77","Female","Apr 2008","115","60","绕肠管半圈，穿透浆膜与左…","T4","13","11"],["51","Female","Apr 2008","80","60","肝曲肿瘤，穿透浆膜，系膜…","T4","34","6"],["67","Female","Apr 2008","160","60","绕肠管一周，穿透浆膜，与…","T4","13","10"],["62","Male","Apr 2008","105","60","绕肠管一周，穿透浆膜，系…","T4","8","7"],["53","Female","May 2008","140","100","肝曲肿瘤，穿透浆膜，系膜…","T4","35","7"],["77","Male","May 2008","190","60","距肛缘15cm，绕肠管1…","T1","12","16"],["59","Female","Apr 2008","90","60","绕肠管一圈，穿透浆膜，系…","T4","4","6"],["64","Male","Apr 2008","90","60","绕肠一圈，穿透浆膜，系膜…","T4","8","7"],["52","Female","May 2008","130","100","中下段，累及浆膜层，侵及…","T4","18","9"],["62","Female","May 2008","90","60","无浆膜，无肿大。","T1","12","9"],["77","Female","Jun 2008","80","100","绕肠管1/2圈，无浆膜，…","T4","9","20"],["80","Male","Jun 2008","115","200","中段肿瘤，距肛缘20cm…","T4","10","18"],["79","Male","Jun 2008","100","60","肝曲肿瘤，穿透浆膜。","T4","13","13"],["77","Male","Jun 2008","100","60","穿透浆膜，与腹壁、小肠系…","T4","14","13"],["55","Male","Jun 2008","135","60","绕肠管一周，穿透浆膜，系…","T4","9","7"],["64","Female","Jul 2008","125","100","穿透浆膜，系膜淋巴结无肿…","T4","14","18"],["78","Female","Jul 2008","80","60","无浆膜。","T4","25","9"],["76","Female","Aug 2008","130","150","升结肠肝曲肿瘤，穿透浆膜…","T4","18","9"],["80","Female","Aug 2008","130","60","穿透浆膜，侵及右肾包膜，…","T4","25","8"],["61","Male","Aug 2008","135","60","中段肿瘤，穿透浆膜与膀胱…","T4","28","13"],["66","Female","Sep 2008","120","300","中段肿瘤，距肛缘50cm…","T4","5","11"],["80","Female","Sep 2008","125","50","肝曲肿瘤，穿透浆膜，","T4","22","7"],["73","Male","Sep 2008","190","60","穿透浆膜，绕肠管一周，系…","T4","39","11"],["67","Male","Jun 2010","135","60","绕肠管一圈，穿透浆膜，系…","T4","16","9"],["74","Male","Jun 2010","140","60","绕肠管2/3圈，穿透浆膜…","T4","26","8"],["62","Female","Jul 2010","150","50","绕肠管一圈。穿透浆膜，系…","T2","9","34"],["62","Male","Jan 2009","165","60","直径35mm，未穿透浆膜…","T2","10","7"],["78","Female","Jan 2009","150","50","直径4cm，绕肠管一圈，…","T4","8","13"],["70","Male","Feb 2009","95","60","直径6cm，穿透浆膜，无…","T4","25","8"],["66","Female","Feb 2009","90","100","直径4cm，绕肠1/3圈…","T2","5","9"],["53","Female","Feb 2009","125","100","直径3cm，侵及浆膜层，…","T4","3","8"],["83","Male","Feb 2009","185","200","直径5cm，绕肠一圈，穿…","T4","16","12"],["71","Male","Feb 2009","140","100","直径8*6*2，未浆膜，…","T4","20","13"],["58","Female","Mar 2009","95","100","乙状结肠中段，2*3cm…","T4","14","7"],["67","Male","Mar 2009","120","100","直径5cm，整圈，肠腔狭…","T4","21","12"],["62","Female","Apr 2009","90","100","直径4cm，绕肠1/2圈…","T4","11","7"],["78","Male","Apr 2009","145","100","直径3cm，为穿透浆膜，…","T1","12","9"],["78","Female","Apr 2009","165","50","直径7.5cm，绕肠管一…","T2","14","31"],["64","Female","Apr 2009","130","50","8*7.5cm，绕肠管一…","T4","21","11"],["62","Male","Sep 2008","105","60","绕肠管一圈，穿透浆膜。","T4","8","9"],["79","Male","Sep 2008","165","100","穿透浆膜，系膜淋巴结无肿…","T4","6","10"],["52","Male","Oct 2008","170","60","中段肿瘤，无浆膜，无淋巴…","T2","6","5"],["73","Male","Nov 2008","105","100","穿透浆膜，系膜淋巴结肿大…","T4","17","35"],["79","Male","Oct 2008","130","60","绕肠管一圈，穿透浆膜，系…","T4","6","30"],["65","Female","Nov 2008","105","100","绕肠管一圈，穿透浆膜，系…","T4","9","8"],["68","Female","Nov 2008","130","100","绕肠管2/3圈，穿透浆膜…","T4","8","7"],["75","Male","Nov 2008","195","60","穿透浆膜，与左腹壁粘连，…","T1","8","9"],["72","Female","Nov 2008","165","60","无","T4","10","7"],["74","Female","Nov 2008","170","100","穿透浆膜，绕肠管4/5圈…","T4","6","10"],["75","Male","Nov 2008","170","60","与小肠粘连侵犯","T4","6","14"],["84","Male","Dec 2008","180","100","绕肠一圈，穿透浆膜，系膜…","T4","8","35"],["70","Female","Nov 2008","145","100","穿透浆膜，侵犯左侧侧腹壁…","T4","18","15"],["73","Male","Dec 2008","95","60","肝曲肿瘤，穿透浆膜。","T4","36","17"],["68","Male","Dec 2008","165","100","穿透浆膜，与右侧腹壁浸润…","T4","9","14"],["78","Male","Jan 2010","175","50","绕肠管1/3圈，穿透浆膜…","T4","7","9"],["66","Female","Jan 2010","145","100","无","T4","6","7"],["87","Male","Jan 2010","160","50","绕肠管1/3圈，穿透浆膜…","T4","2","12"],["53","Female","Jan 2010","150","100","穿透浆膜","T4","12","6"],["83","Female","Feb 2010","125","150","绕肠管一圈，穿透浆膜，系…","T2","32","20"],["81","Male","Feb 2010","145","100","穿透浆膜，系膜淋巴结肿大","T4","15","10"],["67","Female","Feb 2010","145","60","无","T1","1","7"],["77","Female","Apr 2010","180","60","穿透浆膜，绕肠一圈，系膜…","T2","14","10"],["50","Male","May 2010","125","60","绕肠管一圈，穿透浆膜，系…","T4","19","7"],["76","Female","Jun 2010","205","60","穿透浆膜，绕肠一圈，与侧…","T1","26","10"],["60","Female","Jun 2010","125","100","系膜淋巴结肿大","T2","9","43"],["77","Female","Apr 2009","195","700","距腹膜返折12cm，直径…","T4","5","11"],["57","Male","Apr 2009","145","60","菜花状，4cm，绕肠管一…","T4","4","10"],["80","Male","May 2009","150","100","菜花状，穿透浆膜，可及淋…","T4","18","9"],["54","Female","May 2009","110","50","直径6cm，占肠腔3/4…","T4","7","7"],["86","Male","May 2009","210","50","绕肠管一周，穿透浆膜，淋…","T4","12","13"],["64","Female","May 2009","90","60","穿透浆膜，绕2/3圈，系…","T4","16","11"],["82","Male","Jun 2009","140","100","距肛缘15cm绒毛状管状…","T1","6","7"],["69","Female","May 2009","125","100","距肛缘25cm隆起溃疡，…","T4","9","/"],["76","Female","Jun 2009","90","50","占肠腔1/3圈，无浆膜，","T1","11","13"],["88","Male","Jun 2009","120","50","绕肠管1/3圈，穿透浆膜…","T4","11","8"],["76","Male","Jul 2009","210","60","息肉，无穿透浆膜","T1","13","12"],["86","Male","Jul 2009","110","100","距肛缘15cm肿瘤，绕肠…","T4","7","11"],["77","Male","Jul 2009","160","600","绕肠管1/6圈，无浆膜，","T1","5","18"],["83","Female","Jul 2009","150","100","穿透浆膜。","T4","14","9"],["57","Female","Jul 2009","180","50","升结肠肿瘤，无浆膜。降结…","T4","43","6"],["57","Male","Jul 2009","85","60","菜花状，绕肠管一圈。穿透…","T4","11","29"],["70","Female","Jul 2009","275","60","左半结肠多发息肉","T1","1","12"],["65","Male","Jun 2009","95","200","乙状结肠上段肿瘤，未穿透…","T1","4","7"],["83","Male","Aug 2009","240","50","无浆膜，无淋巴结肿大。","T1","1","13"],["49","Male","Aug 2009","115","100","乙状结肠中段肿瘤，直径3…","T1","8","5"],["80","Male","Aug 2009","120","50","盲肠肿瘤，穿透浆膜，与周…","T4","15","9"],["48","Female","Aug 2009","115","100","无殊。","T4","15","7"],["76","Male","Aug 2009","195","200","占肠腔一周，肠腔狭窄。穿…","T4","25","11"],["64","Female","Aug 2009","120","200","占肠腔3/4圈，肠腔明显…","T4","5","6"]];
+  var root = document.getElementById("ace-matched-rows");
+  var svg = root.querySelector("svg"), step = root.querySelector(".mr-step");
+  var pauseBtn = root.querySelector(".mr-pause"), replayBtn = root.querySelector(".mr-replay");
+  var NS = "http://www.w3.org/2000/svg", N = match.length;
+  var COLORS = ["#0b7f97", "#b53ab5", "#616a71", "#6450c8", "#b5650f"];
+  var TOP = 30, ROW = 9, W = 104, LEFT = 0, RIGHT = 700 - W, MID = (700 - W) / 2;
+
+  function el(name, cls, parent) {
+    var e = document.createElementNS(NS, name);
+    if (cls) e.setAttribute("class", cls);
+    parent.appendChild(e);
+    return e;
+  }
+  var lineLayer = el("g", "", svg);
+
+  // The spreadsheet: Excel's column letters and row numbers, with English headings.
+  // [column letter, heading, width]
+  var COLS = [["C", "Age", 42], ["D", "Sex", 56], ["R", "Surgery", 78], ["T", "Minutes", 62], ["U", "Blood (ml)", 74],
+              ["X", "Surgeon's findings", 168], ["AC", "T", 36], ["AD", "Nodes", 48], ["AJ", "Stay", 48]];
+  var GUT = 34, NUM = 54, SROW = 22;                     // row-number strip, patient column, row height
+  function box(parent, cls, x, y, w, h) {
+    var r = el("rect", cls, parent);
+    r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w); r.setAttribute("height", h);
+    return r;
+  }
+  function label(parent, cls, x, y, s) {
+    var t = el("text", cls, parent);
+    t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("dy", ".35em"); t.textContent = s;
+    return t;
+  }
+  var WIDTH = COLS.reduce(function (x, c) { return x + c[2]; }, 0);
+  var gutter = el("g", "mr-sheet", svg), data = el("g", "mr-sheet", svg);
+  var gRows = el("g", "", gutter), dRows = el("g", "", data), rowsG = [], rowsD = [];
+  sheet.forEach(function (v, i) {
+    var g = el("g", "", gRows), r1 = box(g, "hd", 0, 0, GUT, SROW);
+    label(g, "hd-t", GUT / 2, 0, i + 2);
+    var q = el("g", "", dRows), x = 0, rs = [r1, box(q, "cl", 0, 0, WIDTH, SROW)];
+    COLS.forEach(function (c, j) {
+      label(q, c[0] === "X" ? "cjk" : "", x + c[2] / 2, 0, v[j]);
+      x += c[2];
+    });
+    rowsG.push(g); rowsD.push({ g: q, rs: rs });
+  });
+  var rules = COLS.map(function () { return 0; });
+  COLS.reduce(function (x, c, j) { rules[j] = box(data, "cl", x + c[2] - .4, 0, .1, 1040); return x + c[2]; }, 0);
+  var cellLayer = el("g", "", svg);
+  // Letters and headings stay on top of the rows
+  var topG = el("g", "mr-sheet", svg), topD = el("g", "mr-sheet", svg), topN = el("g", "mr-sheet", svg);
+  function head(parent, x, w, letter, title, n) {
+    box(parent, "hd", x, 0, w, 20); label(parent, "hd-t", x + w / 2, 10, letter).setAttribute("font-size", 11.5);
+    box(parent, "cl", x, 20, w, SROW); label(parent, "title", x + w / 2, 20 + SROW / 2, title).setAttribute("font-size", 11.5);
+  }
+  box(topG, "hd", 0, 0, GUT, 20); box(topG, "hd", 0, 20, GUT, SROW);
+  label(topG, "hd-t", GUT / 2, 20 + SROW / 2, "1").setAttribute("font-size", 11.5);
+  head(topN, 0, NUM, "A", "Patient");
+  COLS.reduce(function (x, c) { head(topD, x, c[2], c[0], c[1]); return x + c[2]; }, 0);
+  var SHEET_TOP = 20 + SROW;
+  var heads = [["All 224 rows", MID], ["First half", LEFT], ["Second half", RIGHT]].map(function (h) {
+    var t = el("text", "mr-head", svg);
+    t.textContent = h[0]; t.setAttribute("x", h[1] + W / 2); t.setAttribute("y", 17);
+    return t;
+  });
+  function cell(patient, pair) {
+    var g = el("g", "mr-cell", cellLayer), r = el("rect", "", g), t = el("text", "mr-num", g);
+    r.setAttribute("fill", "var(--mr-c" + block[pair] + ")");
+    t.textContent = patient; g.setAttribute("data-pair", pair);
+    return { g: g, r: r, t: t };
+  }
+  var a = [], b = [], lines = [];
+  for (var i = 0; i < N; i++) {
+    a.push(cell(i + 1, i)); b.push(cell(match[i], i));
+    var p = el("path", "mr-line", lineLayer);
+    p.setAttribute("stroke", COLORS[block[i]]); lines.push(p);
+  }
+
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function mix(u, v, k) { return u + (v - u) * k; }
+  var gap = .05;                                         // space between cells, none in the spreadsheet
+  function place(c, x, y, h, w) {
+    c.x = x; c.y = y + h / 2;
+    c.r.setAttribute("x", x); c.r.setAttribute("width", w); c.r.setAttribute("y", y + h * gap); c.r.setAttribute("height", h * (1 - 2 * gap));
+    var fs = Math.min(h * .96, 12);
+    c.t.setAttribute("x", x + w / 2); c.t.setAttribute("y", y + h / 2 + fs * .355); c.t.setAttribute("font-size", fs);
+  }
+
+  // Colors change from white spreadsheet cells to the color of each block
+  function rgb(hex) { return [1, 3, 5].map(function (k) { return parseInt(hex.substr(k, 2), 16); }); }
+  function blend(u, v, k) { u = rgb(u); v = rgb(v); return "rgb(" + u.map(function (c, n) { return Math.round(mix(c, v[n], k)); }) + ")"; }
+
+  // Draws the spreadsheet. z is how far it has zoomed out, c how far it has been squeezed.
+  var zoomed = null, squeezed = null;
+  function drawSheet(z, c) {
+    var on = c < 1;
+    [gutter, data, topG, topD, topN].forEach(function (g) { g.style.display = on ? "" : "none"; });
+    if (c !== squeezed) {                                // colors only change while squeezing
+      squeezed = c;
+      COLORS.forEach(function (col, k) { cellLayer.style.setProperty("--mr-c" + k, blend("#ffffff", col, c)); });
+      cellLayer.style.setProperty("--mr-ink", blend("#222222", "#ffffff", Math.min(1, c * 1.6)));
+      cellLayer.style.stroke = c < 1 ? "rgba(190,196,200," + (1 - c) + ")" : "none";
+      gap = .05 * c;
+    }
+    if (!on) return;
+    var h = mix(SROW, ROW / 2, z), top = mix(SHEET_TOP, TOP, z), fs = Math.min(11.5, h * .86);
+    var x = mix(GUT, MID, c), w = mix(NUM, W, c), fade = 1 - Math.max(0, (c - .75) / .25);
+    if (z !== zoomed) {                                  // rows only change while zooming
+      zoomed = z;
+      rules.forEach(function (l) { l.setAttribute("y", top); l.setAttribute("height", 1040 - top - 2); });
+      for (var i = 0; i < rowsG.length; i++) {
+        var y = top + (i + .5) * h, show = y - h < 1045 ? "" : "none", d = rowsD[i];
+        rowsG[i].style.display = d.g.style.display = show;
+        if (show) continue;
+        rowsG[i].setAttribute("transform", "translate(0 " + y.toFixed(2) + ")");
+        d.g.setAttribute("transform", "translate(0 " + y.toFixed(2) + ")");
+        d.rs.forEach(function (r) { r.setAttribute("y", -h / 2); r.setAttribute("height", h); });
+      }
+      gRows.setAttribute("font-size", fs); dRows.setAttribute("font-size", fs);
+    }
+    // The other columns are squeezed into the patient numbers
+    data.setAttribute("transform", "translate(" + (x + w) + " 0) scale(" + Math.max(.0001, 1 - c) + " 1)");
+    data.style.opacity = gutter.style.opacity = fade;
+    gutter.setAttribute("transform", "translate(" + (x - GUT * (1 - c)) + " 0) scale(" + Math.max(.0001, 1 - c) + " 1)");
+    // Column letters and headings slide up and out as the sheet zooms out
+    var up = -SHEET_TOP * Math.min(1, z * 1.3), op = Math.max(0, 1 - z * 1.3);
+    topG.setAttribute("transform", "translate(0 " + up + ")");
+    topN.setAttribute("transform", "translate(" + GUT + " " + up + ")");
+    topD.setAttribute("transform", "translate(" + (GUT + NUM) + " " + up + ")");
+    topG.style.opacity = topN.style.opacity = topD.style.opacity = op;
+  }
+
+  // Timeline in seconds: show the spreadsheet, zoom out, squeeze, split, draw lines, rearrange the blocks
+  var T_ZOOM = 2.6, D_ZOOM = 1.9, T_SQ = 4.8, D_SQ = 1.5;
+  var T_SPLIT = 6.7, D_SPLIT = 2.2, T_LINES = 9.3, D_LINES = 1.3, T_SORT = 11.5, D_SORT = 1.7, GAP = .8, END = T_SORT + 4 * GAP + D_SORT;
+  function draw(t) {
+    var z = ease((t - T_ZOOM) / D_ZOOM), c = ease((t - T_SQ) / D_SQ);
+    drawSheet(z, c);
+    var h0 = mix(SROW, ROW / 2, z), top0 = mix(SHEET_TOP, TOP, z), x0s = mix(GUT, MID, c), w0 = mix(NUM, W, c);
+    for (var i = 0; i < N; i++) {
+      var k = ease((t - T_SPLIT - .5 * i / N) / (D_SPLIT - .5));
+      place(a[i], mix(x0s, LEFT, k), top0 + mix(i * h0, i * ROW, k), mix(h0, ROW, k), w0);
+      var j = match[i] - N - 1;                          // position in the second half, from 0
+      var kb = ease((t - T_SPLIT - .5 * j / N) / (D_SPLIT - .5));
+      var s = ease((t - T_SORT - GAP * block[i]) / D_SORT);
+      place(b[i], mix(x0s, RIGHT, kb), top0 + mix(mix((N + j) * h0, j * ROW, kb), i * ROW, s), mix(h0, ROW, kb), w0);
+      var q = ease((t - T_LINES - .4 * i / N) / (D_LINES - .4));
+      var x0 = LEFT + W + 4, x1 = RIGHT - 4, y0 = a[i].y, y1 = b[i].y, d = "";
+      if (q > 0) {
+        for (var n = 0; n <= 24; n++) {
+          var u = q * n / 24;
+          d += (n ? "L" : "M") + mix(x0, x1, u).toFixed(1) + " " + mix(y0, y1, u * u * (3 - 2 * u)).toFixed(1);
+        }
+      }
+      if (d !== lines[i].d0) { lines[i].setAttribute("d", d); lines[i].d0 = d; }
+    }
+    var h = ease((t - T_SPLIT) / D_SPLIT);
+    heads[0].style.opacity = Math.max(0, c * 3 - 2) * (1 - Math.min(1, h * 3));
+    heads[1].style.opacity = heads[2].style.opacity = Math.max(0, h * 3 - 2);
+    var msg = t < T_ZOOM ? "The data file is a spreadsheet with one row for each patient number. Some of its columns are shown here."
+      : t < T_SQ ? "It has 224 rows."
+      : t < T_SPLIT ? "We keep only the patient numbers."
+      : t < T_LINES ? "The second half of the spreadsheet moves beside the first half."
+      : t < T_SORT ? "Each line connects two rows that match."
+      : t < END ? "The rows of the second half move across from their matches, one block at a time."
+      : "Every row in the first half has a match in the second half. Point at or tap a row to see its match.";
+    if (root.getAttribute("data-pick") === null && step.textContent !== msg) step.textContent = msg;
+  }
+
+  window.__draw = draw; window.__end = END; var now = 0, last = null, playing = false;
+  function tick(ts) {
+    if (!playing) return;
+    if (last !== null) now += Math.min(.1, (ts - last) / 1000);
+    last = ts;
+    draw(now);
+    if (now >= END) { playing = false; now = END; draw(now); pauseBtn.hidden = true; return; }
+    requestAnimationFrame(tick);
+  }
+  function play() { if (playing) return; playing = true; last = null; pauseBtn.hidden = false; pauseBtn.textContent = "Pause"; requestAnimationFrame(tick); }
+  function finish() { playing = false; now = END; draw(now); pauseBtn.hidden = true; }
+  pauseBtn.addEventListener("click", function () {
+    if (playing) { playing = false; pauseBtn.textContent = "Play"; } else play();
+  });
+  replayBtn.addEventListener("click", function () { unpick(); playing = false; now = 0; draw(0); requestAnimationFrame(play); });
+
+  function unpick() {
+    root.classList.remove("mr-picked"); root.removeAttribute("data-pick");
+    root.querySelectorAll(".on").forEach(function (e) { e.classList.remove("on"); });
+  }
+  function pick(e) {
+    var g = e.target.closest && e.target.closest(".mr-cell");
+    if (!g) { if (root.hasAttribute("data-pick")) { unpick(); draw(now); } return; }
+    var i = +g.getAttribute("data-pair");
+    if (root.getAttribute("data-pick") === String(i)) return;
+    unpick(); root.setAttribute("data-pick", i); root.classList.add("mr-picked");
+    [a[i].g, b[i].g, lines[i]].forEach(function (n) { n.classList.add("on"); });
+    step.textContent = "Patient " + (i + 1) + " matches patient " + match[i] + ".";
+  }
+  svg.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") pick(e); });
+  svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { unpick(); draw(now); } });
+  svg.addEventListener("click", pick);
+
+  replayBtn.hidden = false;
+  // Keep the description and the buttons in view below the site's fixed header
+  var header = document.getElementById("quarto-header");
+  if (header) root.style.setProperty("--mr-top", header.offsetHeight + "px");
+  window.addEventListener("beforeprint", finish);
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return; }
+  draw(0);
+  if (!window.IntersectionObserver) { play(); return; }
+  var seen = new IntersectionObserver(function (entries) {
+    if (entries.some(function (x) { return x.isIntersecting; })) { seen.disconnect(); play(); }
+  }, { rootMargin: "-35% 0px -64% 0px" });
+  seen.observe(svg);
+})();
+</script>

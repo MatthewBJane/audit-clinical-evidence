@@ -81,5 +81,12 @@ appendix-cite-as: false   # replaced by _filters/ace-citation.lua
 # Constant across every ACE report (read by acePDF/fields.lua for the cover).
 Journal: "Audit Clinical Evidence"
 
+# Titles shown before an author's name on every report (title block and PDF).
+# Display only: the citation, BibTeX entry, Google Scholar tags and Zenodo record
+# keep the plain name.
+author-titles:
+  - family: "Jané"
+    title: "Dr."
+
 # Rendered in each report's appendix under "Reuse".
 license: "CC BY"

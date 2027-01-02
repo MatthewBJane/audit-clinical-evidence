@@ -1,0 +1,6 @@
+# Where to report a security problem with auditclinicalevidence.org
+# (format: RFC 9116). Renew the Expires date before it passes.
+Contact: mailto:contact@auditclinicalevidence.org
+Expires: 2027-12-12T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://auditclinicalevidence.org/.well-known/security.txt

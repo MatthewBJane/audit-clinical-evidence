@@ -17,7 +17,20 @@
 <width>144</width>
 </image>
 <generator>quarto-1.10.18</generator>
-<lastBuildDate>Tue, 29 Dec 2026 05:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>Audit of Xia et al. (2014)</title>
+  <dc:creator>Matthew B. Jané</dc:creator>
+  <dc:creator>Kutenda F. Mvududu</dc:creator>
+  <link>https://auditclinicalevidence.org/reports/ACE2027001/</link>
+  <description><![CDATA[ 2014 colon cancer surgery study: each of its 224 data rows duplicates another on 23 columns, yet 13 pairs disagree on death. 19 integrity violations; retraction recommended. ]]></description>
+  <category>Colon Cancer</category>
+  <category>Surgery</category>
+  <category>Survival</category>
+  <category>Observational</category>
+  <guid>https://auditclinicalevidence.org/reports/ACE2027001/</guid>
+  <pubDate>Sat, 02 Jan 2027 05:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Audit of O’Donnell et al. (2018)</title>
   <dc:creator>Matthew B. Jané</dc:creator>
