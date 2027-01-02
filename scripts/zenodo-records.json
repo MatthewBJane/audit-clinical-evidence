@@ -31,5 +31,14 @@
       "reserved_doi": "10.5281/zenodo.25821891",
       "version": 1
     }
+  },
+  "ACE2027001": {
+    "live": {
+      "concept_doi": "10.5281/zenodo.25890140",
+      "deposition_id": 25890141,
+      "doi": "10.5281/zenodo.25890141",
+      "reserved_doi": "10.5281/zenodo.25890141",
+      "version": 1
+    }
   }
 }
