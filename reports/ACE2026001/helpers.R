@@ -25,6 +25,36 @@ ace_no_bg <- function() if (knitr::is_html_output()) "rgba(226, 98, 226, 0.16)" 
 # from reports/helpers/themes.R by the report's setup chunk.
 # Packages used: dplyr, rlang, scrutiny, tinytable, knitr.
 
+# GRIM and GRIMMER tests from the scrutiny package. Version 1.0.0 renamed some
+# arguments and takes numbers where earlier versions took text, so these two
+# functions call whichever version is installed. `x` and `sd` are text, which
+# keeps trailing zeros ("3.10" has two decimals). The scores are whole numbers.
+decimals <- function(x) nchar(sub("^[^.]*\\.?", "", x))
+
+grimmer_check <- function(x, sd, n, items = 1) {
+  if (utils::packageVersion("scrutiny") < "1.0.0") {
+    return(scrutiny::grimmer_map(dplyr::tibble(x = x, sd = sd, n = n), items = items))
+  }
+  # Count the decimals before the text becomes a number
+  digits_x <- decimals(x); digits_sd <- decimals(sd)
+  scrutiny::grimmer_map(
+    dplyr::tibble(x = as.numeric(x), sd = as.numeric(sd), n = n,
+                  digits_x = digits_x, digits_sd = digits_sd),
+    items_averaged = items, data_type = "integer"
+  )
+}
+
+grim_check <- function(x, n, items = 1) {
+  if (utils::packageVersion("scrutiny") < "1.0.0") {
+    return(scrutiny::grim_map(dplyr::tibble(x = x, n = n), items = items))
+  }
+  digits_x <- decimals(x)
+  scrutiny::grim_map(
+    dplyr::tibble(x = as.numeric(x), n = n, digits_x = digits_x),
+    items_averaged = items, data_type = "integer"
+  )
+}
+
 grimmer_tt <- function(data,
                        mean_col,
                        sd_col,
@@ -43,13 +73,12 @@ grimmer_tt <- function(data,
   sd_col   <- rlang::ensym(sd_col)
   n_col    <- rlang::ensym(n_col)
   
-  grimmer_results <- data |>
-    scrutiny::grimmer_map(
-      x = !!mean_col,
-      sd = !!sd_col,
-      n = !!n_col,
-      items = items
-    ) |>
+  grimmer_results <- grimmer_check(
+    x = dplyr::pull(data, !!mean_col),
+    sd = dplyr::pull(data, !!sd_col),
+    n = dplyr::pull(data, !!n_col),
+    items = items
+  ) |>
     dplyr::transmute(
       Consistent = dplyr::if_else(consistency, "Yes", "No"),
       Reason = reason
